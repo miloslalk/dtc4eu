@@ -453,7 +453,8 @@ public class FacilityService {
         grid = sagRepository.save(grid);
         auditService.success(actor.getId(), "PUT_SAG", "facility", facilityId,
                 Map.of("cycleId", cycleId, "variant", request.gridVariant()));
-        return SagDto.of(grid);
+        // the stored Section N was merged back in: answer as getSags would
+        return sagDto(grid, hasClinicalAccess(facilityId, actor));
     }
 
     /* ----------------------------------- qcnc ---------------------------------- */

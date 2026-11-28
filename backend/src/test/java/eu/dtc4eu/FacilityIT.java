@@ -370,6 +370,25 @@ class FacilityIT {
                 .containsExactly("U-01");
     }
 
+    /** The save response is filtered like a read: it never hands the stored Section N back to a non-clinical writer. */
+    @Test
+    @Order(18)
+    @SuppressWarnings("unchecked")
+    void savingTheGridDoesNotReturnSectionNToNonClinicalWriters() {
+        ResponseEntity<Map> saved = rest.exchange("/api/v1/facilities/" + facilityAId + "/set-analysis-grid",
+                HttpMethod.PUT, new HttpEntity<>(Map.of("gridVariant", "GAS", "payload", Map.of("a2_location", "Village")),
+                        headersOf("coordFacil", "CoordF4cil!")), Map.class);
+        assertThat(saved.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> payload = (Map<String, Object>) saved.getBody().get("payload");
+        assertThat(payload).containsEntry("a2_location", "Village").doesNotContainKey("n_users");
+
+        // the stored rows are still there for clinical readers
+        Map<String, Object> asAdmin = ((List<Map<String, Object>>) rest.exchange("/api/v1/facilities/" + facilityAId
+                + "/set-analysis-grid", HttpMethod.GET, new HttpEntity<>(admin()), List.class).getBody()).stream()
+                .filter(g -> "GAS".equals(g.get("gridVariant"))).findFirst().orElseThrow();
+        assertThat((Map<String, Object>) asAdmin.get("payload")).containsKey("n_users");
+    }
+
     /** Section N follows the selected cycle: no clinical access where another cycle doesn't name you. */
     @Test
     @Order(14)
