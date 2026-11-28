@@ -14,6 +14,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -41,6 +42,9 @@ class WebsiteCmsIT {
 
     @Autowired
     private TestRestTemplate rest;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     private HttpHeaders adminHeaders() {
         TokenResponse tokens = rest.postForEntity("/api/admin/auth/login",
@@ -288,5 +292,36 @@ class WebsiteCmsIT {
                 Map.of("username", "editor1", "password", "Editor!2026y"), TokenResponse.class).getBody();
         assertThat(rest.postForEntity("/api/admin/auth/refresh", Map.of("refreshToken", fresh.refreshToken()),
                 TokenResponse.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    /** While a password change is required, the CMS only lets the user read itself and change its password. */
+    @Test
+    @Order(11)
+    @SuppressWarnings("unchecked")
+    void aRequiredPasswordChangeBlocksTheCmsUntilMade() {
+        jdbc.update("update admin_users set must_change_password = true where username = 'editor1'");
+        HttpHeaders editor = new HttpHeaders();
+        editor.setBearerAuth(rest.postForEntity("/api/admin/auth/login",
+                Map.of("username", "editor1", "password", "Editor!2026y"), TokenResponse.class).getBody().accessToken());
+
+        ResponseEntity<Map> blocked = rest.exchange("/api/admin/pages", HttpMethod.GET, new HttpEntity<>(editor),
+                Map.class);
+        assertThat(blocked.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(blocked.getBody().get("message")).isEqualTo("Password change required");
+        assertThat(rest.exchange("/api/admin/auth/me", HttpMethod.GET, new HttpEntity<>(editor), Map.class)
+                .getBody().get("mustChangePassword")).isEqualTo(true);
+
+        assertThat(rest.exchange("/api/admin/auth/me/password", HttpMethod.POST, new HttpEntity<>(Map.of(
+                "currentPassword", "wrong-password", "newPassword", "Editor!2026z"), editor), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(rest.exchange("/api/admin/auth/me/password", HttpMethod.POST, new HttpEntity<>(Map.of(
+                "currentPassword", "Editor!2026y", "newPassword", "Editor!2026z"), editor), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+        assertThat(rest.exchange("/api/admin/pages", HttpMethod.GET, new HttpEntity<>(editor), String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(rest.postForEntity("/api/admin/auth/login",
+                Map.of("username", "editor1", "password", "Editor!2026z"), Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
     }
 }

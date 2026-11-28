@@ -47,6 +47,10 @@ public class AdminUser {
     @Column(name = "tokens_valid_after")
     private OffsetDateTime tokensValidAfter;
 
+    /** Set when the bootstrap password replaces the published seed; cleared by the user's own change (V6). */
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword;
+
     /** JWT iat has whole-second precision, so the cut-off is stored truncated and compared strictly. */
     public boolean acceptsTokenIssuedAt(java.util.Date issuedAt) {
         return tokensValidAfter == null

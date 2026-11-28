@@ -14,7 +14,8 @@ import java.util.Set;
  * Turns the caller's roles + access assignments into a {@link DataScope}
  * (spec §6, amended by v0.2 register §9):
  *  - SUPER_ADMIN / ADMIN / RESEARCH_TEAM / UPPER_COORDINATOR → everything
- *    ("All Cycles, all Countries, all Ternas")
+ *    ("All Cycles, all Countries, all Ternas"); only administrators also
+ *    write everywhere ({@link DataScope#writeAll()})
  *  - COORDINATOR → assigned ternas + their member facilities, plus the
  *    admin-assigned facility pool it may build ternas from
  *  - INTERNAL_FACILITATOR / EVALUATOR / AUDIT_COORDINATOR → assigned facilities
@@ -31,16 +32,18 @@ public class DataScopeService {
 
     @Transactional(readOnly = true)
     public DataScope scopeOf(AppUserDetails principal) {
-        if (principal.hasAnyRole(Role.SUPER_ADMIN, Role.ADMIN, Role.RESEARCH_TEAM, Role.UPPER_COORDINATOR)) {
-            return new DataScope(principal.getId(), true, Set.of(), Set.of(), false, Set.of(), false);
+        if (principal.hasAnyRole(Role.SUPER_ADMIN, Role.ADMIN)) {
+            return new DataScope(principal.getId(), true, Set.of(), Set.of(), false, Set.of(), false, true);
         }
+        // read-everything roles: the assignments below still bound what any writing role of theirs writes
+        boolean readAll = principal.hasAnyRole(Role.RESEARCH_TEAM, Role.UPPER_COORDINATOR);
 
         Set<Long> facilityIds = new HashSet<>();
         Set<Long> ternaIds = new HashSet<>();
 
         boolean scoped = principal.hasAnyRole(Role.INTERNAL_FACILITATOR, Role.EVALUATOR, Role.AUDIT_COORDINATOR,
                 Role.COORDINATOR);
-        boolean respondent = principal.hasRole(Role.RESPONDENT);
+        boolean respondent = !readAll && principal.hasRole(Role.RESPONDENT);
         // one lookup serves both uses (and keeps the frozen security↔user cycle unchanged)
         Set<Long> assigned = scoped || respondent
                 ? Set.copyOf(facilityAccessRepository.findFacilityIdsByUserId(principal.getId()))
@@ -54,8 +57,8 @@ public class DataScopeService {
         }
         Set<Long> respondentFacilityIds = respondent ? assigned : Set.of();
 
-        boolean respondentOnly = facilityIds.isEmpty() && ternaIds.isEmpty();
-        return new DataScope(principal.getId(), false, Set.copyOf(facilityIds), Set.copyOf(ternaIds),
-                respondent, respondentFacilityIds, respondentOnly);
+        boolean respondentOnly = !readAll && facilityIds.isEmpty() && ternaIds.isEmpty();
+        return new DataScope(principal.getId(), readAll, Set.copyOf(facilityIds), Set.copyOf(ternaIds),
+                respondent, respondentFacilityIds, respondentOnly, false);
     }
 }

@@ -7,10 +7,13 @@ import java.util.Set;
  * circuits the id sets; respondent-only users see just records they created.
  * {@code respondent} marks RESPONDENT users; {@code respondentFacilityIds} are
  * the facilities they are bound to: they may answer questionnaires for them but
- * never read their data.
+ * never read their data. {@code writeAll} is true for administrators only: the
+ * research team and upper coordinators read everything, but a writing role
+ * they also hold still writes only where its own assignments reach.
  */
 public record DataScope(Long userId, boolean all, Set<Long> facilityIds, Set<Long> ternaIds,
-                        boolean respondent, Set<Long> respondentFacilityIds, boolean respondentOnly) {
+                        boolean respondent, Set<Long> respondentFacilityIds, boolean respondentOnly,
+                        boolean writeAll) {
 
     public boolean canSeeFacility(Long facilityId) {
         return all || facilityIds.contains(facilityId);
@@ -18,6 +21,15 @@ public record DataScope(Long userId, boolean all, Set<Long> facilityIds, Set<Lon
 
     public boolean canSeeTerna(Long ternaId) {
         return all || ternaIds.contains(ternaId);
+    }
+
+    /** Facility-module and terna writes: administrators everywhere, everyone else within their assignments. */
+    public boolean canWriteFacility(Long facilityId) {
+        return writeAll || facilityIds.contains(facilityId);
+    }
+
+    public boolean canWriteTerna(Long ternaId) {
+        return writeAll || ternaIds.contains(ternaId);
     }
 
     /** Responses may be opened for facilities in scope or those a respondent is bound to. */

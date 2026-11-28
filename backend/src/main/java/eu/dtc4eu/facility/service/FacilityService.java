@@ -131,7 +131,7 @@ public class FacilityService {
 
     @Transactional
     public FacilityDto update(Long id, UpdateFacilityRequest request, AppUserDetails actor) {
-        Facility facility = findInScope(id, actor);
+        Facility facility = findWritable(id, actor);
         validateSubtype(request.facilityType(), request.facilitySubtype());
         facility.setFacilityType(request.facilityType());
         facility.setFacilitySubtype(request.facilitySubtype());
@@ -216,7 +216,7 @@ public class FacilityService {
     @Transactional
     public ParticipationDto setParticipation(Long facilityId, SetParticipationRequest request,
                                              AppUserDetails actor) {
-        findInScope(facilityId, actor);
+        findWritable(facilityId, actor);
         Long cycleId = cycleContext.requireWritable().getId();
         Long facilitatorId = request.internalFacilitatorId();
         Long previousFacilitatorId = participationRepository.findByFacilityIdAndAnnualCycleId(facilityId, cycleId)
@@ -277,7 +277,7 @@ public class FacilityService {
 
     @Transactional
     public MemberDto addMember(Long facilityId, AddMemberRequest request, AppUserDetails actor) {
-        findInScope(facilityId, actor);
+        findWritable(facilityId, actor);
         Long cycleId = cycleContext.requireWritable().getId();
         checkSingleCommunity(facilityId, cycleId, request.memberCode(), request.category(),
                 dataScopeService.scopeOf(actor));
@@ -322,7 +322,7 @@ public class FacilityService {
 
     @Transactional
     public void removeMember(Long facilityId, Long memberId, AppUserDetails actor) {
-        findInScope(facilityId, actor);
+        findWritable(facilityId, actor);
         Long cycleId = cycleContext.requireWritable().getId();
         FacilityMember member = memberRepository.findById(memberId)
                 .filter(m -> m.getFacilityId().equals(facilityId) && m.getAnnualCycleId().equals(cycleId))
@@ -413,7 +413,7 @@ public class FacilityService {
 
     @Transactional
     public SagDto putSag(Long facilityId, PutSagRequest request, AppUserDetails actor) {
-        findInScope(facilityId, actor);
+        findWritable(facilityId, actor);
         Long cycleId = cycleContext.requireWritable().getId();
         SetAnalysisGrid grid = sagRepository
                 .findByFacilityIdAndAnnualCycleIdAndGridVariant(facilityId, cycleId, request.gridVariant())
@@ -471,7 +471,7 @@ public class FacilityService {
 
     @Transactional
     public QcncDto putQcnc(Long facilityId, PutQcncRequest request, AppUserDetails actor) {
-        findInScope(facilityId, actor);
+        findWritable(facilityId, actor);
         Long cycleId = cycleContext.requireWritable().getId();
         QcncAssessment qcnc = qcncRepository
                 .findByFacilityIdAndAnnualCycleIdAndAdministrationType(facilityId, cycleId,
@@ -483,12 +483,22 @@ public class FacilityService {
                     return created;
                 });
         qcnc.setPayload(request.payload());
+        qcnc.setAdministeredBy(actor.getId());
         qcnc = qcncRepository.save(qcnc);
         auditService.success(actor.getId(), "PUT_QCNC", "facility", facilityId, Map.of("cycleId", cycleId));
         return QcncDto.of(qcnc);
     }
 
     /* --------------------------------- helpers -------------------------------- */
+
+    /** Writes: the facility must be in the caller's write scope (read-everything roles don't extend it). */
+    Facility findWritable(Long id, AppUserDetails actor) {
+        Facility facility = findInScope(id, actor);
+        if (!dataScopeService.scopeOf(actor).canWriteFacility(id)) {
+            throw new AccessDeniedException("Read-only access to this facility");
+        }
+        return facility;
+    }
 
     Facility findInScope(Long id, AppUserDetails principal) {
         DataScope scope = dataScopeService.scopeOf(principal);

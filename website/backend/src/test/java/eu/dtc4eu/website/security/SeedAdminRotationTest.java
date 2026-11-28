@@ -29,6 +29,13 @@ class SeedAdminRotationTest {
     }
 
     @Test
+    void theBootstrapPasswordMustBeChangedAtFirstSignIn() {
+        AdminUser user = seededWith(SeedAdminRotation.SEED_PASSWORD);
+        new SeedAdminRotation(repository, encoder, "Bootstrap-pass-2026").replaceIfUnrotated();
+        assertThat(user.isMustChangePassword()).isTrue();
+    }
+
+    @Test
     void thePublishedPasswordIsReplacedByTheBootstrapOne() {
         AdminUser user = seededWith(SeedAdminRotation.SEED_PASSWORD);
         assertThat(new SeedAdminRotation(repository, encoder, "Bootstrap-pass-2026").replaceIfUnrotated()).isTrue();

@@ -2,6 +2,7 @@ import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AdminAuthProvider, useAdminAuth } from './auth';
 import { LoginPage } from './LoginPage';
+import { ChangePasswordPage } from './ChangePasswordPage';
 import { PagesListPage } from './PagesListPage';
 import { PageEditorPage } from './PageEditorPage';
 import { NewsPage } from './NewsPage';
@@ -27,6 +28,9 @@ function AdminGate() {
   }
   if (!me) {
     return <LoginPage />;
+  }
+  if (me.mustChangePassword) {
+    return <ChangePasswordPage />;
   }
   return <AdminShell />;
 }

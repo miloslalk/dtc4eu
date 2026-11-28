@@ -90,7 +90,7 @@ public class StandardApplicationService {
     @Transactional
     public DocumentApplicationDto create(Long facilityId, SaveDocumentApplicationRequest request,
                                          AppUserDetails actor) {
-        facilityInScope(facilityId, actor);
+        facilityWritable(facilityId, actor);
         Long cycleId = cycleContext.requireWritable().getId();
         if (request.standardCode() != null && applicationRepository
                 .existsByFacilityIdAndAnnualCycleIdAndStandardTypeAndStandardCode(facilityId, cycleId,
@@ -109,7 +109,7 @@ public class StandardApplicationService {
     @Transactional
     public DocumentApplicationDto update(Long facilityId, Long applicationId,
                                          SaveDocumentApplicationRequest request, AppUserDetails actor) {
-        facilityInScope(facilityId, actor);
+        facilityWritable(facilityId, actor);
         cycleContext.requireWritable();
         StandardApplication application = owned(facilityId, applicationId);
         apply(application, request, actor);
@@ -119,7 +119,7 @@ public class StandardApplicationService {
 
     @Transactional
     public void delete(Long facilityId, Long applicationId, AppUserDetails actor) {
-        facilityInScope(facilityId, actor);
+        facilityWritable(facilityId, actor);
         cycleContext.requireWritable();
         StandardApplication application = owned(facilityId, applicationId);
         applicationRepository.delete(application);
@@ -218,7 +218,7 @@ public class StandardApplicationService {
     @Transactional
     public List<ManualEpDto> putManualEps(Long facilityId, Long cycleId, String questionnaireCode,
                                           List<String> labels, AppUserDetails actor) {
-        facilityInScope(facilityId, actor);
+        facilityWritable(facilityId, actor);
         var cycle = cycleRepository.findById(cycleId).orElseThrow(() -> NotFoundException.of("Cycle", cycleId));
         if (!cycle.isWritable() && !actor.hasRole(Role.ADMIN) && !actor.hasRole(Role.SUPER_ADMIN)) {
             throw new ConflictException("Cycle " + cycle.getCode() + " is " + cycle.getStatus() + " and read-only");
@@ -272,7 +272,7 @@ public class StandardApplicationService {
     @Transactional
     public EffectivenessDto linkEffectiveness(Long facilityId, Long applicationId, Long questionnaireItemId,
                                               AppUserDetails actor) {
-        facilityInScope(facilityId, actor);
+        facilityWritable(facilityId, actor);
         cycleContext.requireWritable();
         StandardApplication application = owned(facilityId, applicationId);
         if (application.getStandardType() != StandardApplication.StandardType.GPP) {
@@ -368,6 +368,14 @@ public class StandardApplicationService {
                 .filter(a -> Objects.equals(a.getFacilityId(), facilityId)
                         && Objects.equals(a.getAnnualCycleId(), cycleContext.requireId()))
                 .orElseThrow(() -> NotFoundException.of("Document application", applicationId));
+    }
+
+    /** Writes: the facility must be in the caller's write scope (read-everything roles don't extend it). */
+    private void facilityWritable(Long facilityId, AppUserDetails actor) {
+        facilityInScope(facilityId, actor);
+        if (!dataScopeService.scopeOf(actor).canWriteFacility(facilityId)) {
+            throw new org.springframework.security.access.AccessDeniedException("Read-only access to this facility");
+        }
     }
 
     private Facility facilityInScope(Long facilityId, AppUserDetails principal) {

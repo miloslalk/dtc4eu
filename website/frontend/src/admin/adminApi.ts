@@ -12,6 +12,7 @@ export interface Me {
   username: string;
   fullName: string;
   role: Role;
+  mustChangePassword: boolean;
 }
 
 export interface PageSummary {

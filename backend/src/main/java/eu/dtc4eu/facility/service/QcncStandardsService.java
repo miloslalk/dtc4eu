@@ -191,7 +191,7 @@ public class QcncStandardsService {
     @Transactional
     public QcncBoardDto saveResults(Long facilityId, QcncAssessment.AdministrationType administrationType,
                                     SaveResultsRequest request, AppUserDetails actor) {
-        facilityService.findInScope(facilityId, actor);
+        facilityService.findWritable(facilityId, actor);
         requireAdministrator(administrationType, actor);
         Long cycleId = cycleContext.requireWritable().getId();
 

@@ -452,6 +452,55 @@ class FacilityIT {
         assertThat((String) byAdmin.getBody().get("message")).contains("F-GR-02 as STAFF");
     }
 
+    /** Research-team reach is read reach: a facilitator who is also a researcher writes only where assigned. */
+    @Test
+    @Order(19)
+    void readEverywhereRolesDoNotExtendWriteRights() {
+        rest.exchange("/api/v1/users", HttpMethod.POST, new HttpEntity<>(Map.of(
+                "username", "researchFacil", "fullName", "Research Facilitator", "password", "ResF4cil!2026",
+                "roles", List.of("RESEARCH_TEAM", "INTERNAL_FACILITATOR"), "facilityIds", List.of(facilityAId),
+                "ternaIds", List.of()), admin()), Map.class);
+        HttpHeaders researcher = headersOf("researchFacil", "ResF4cil!2026");
+
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityBId, HttpMethod.GET, new HttpEntity<>(researcher),
+                Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityBId + "/members", HttpMethod.POST,
+                new HttpEntity<>(Map.of("memberCode", "RF-B1", "category", "FAMILY"), researcher), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityAId + "/members", HttpMethod.POST,
+                new HttpEntity<>(Map.of("memberCode", "RF-A1", "category", "FAMILY"), researcher), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
+    }
+
+    /** The facility-less GAS-Set preview hides the clinical Section N from non-clinical roles too. */
+    @Test
+    @Order(20)
+    @SuppressWarnings("unchecked")
+    void gasSetPreviewHidesSectionNFromNonClinicalRoles() {
+        String preview = "/api/v1/questionnaires/instruments/gas-set/schema";
+        List<Object> forFacilitator = ((List<Map<String, Object>>) rest.exchange(preview, HttpMethod.GET,
+                new HttpEntity<>(headersOf("facilitatorA", "Facil1tatorA!")), Map.class).getBody().get("sections"))
+                .stream().map(s -> s.get("key")).toList();
+        assertThat(forFacilitator).contains("a").doesNotContain("n");
+        List<Object> forAdmin = ((List<Map<String, Object>>) rest.exchange(preview, HttpMethod.GET,
+                new HttpEntity<>(admin()), Map.class).getBody().get("sections")).stream().map(s -> s.get("key")).toList();
+        assertThat(forAdmin).contains("n");
+    }
+
+    /** The legacy QCNC write records who administered it, like the per-standard board does. */
+    @Test
+    @Order(21)
+    void legacyQcncWriteRecordsTheAdministrator() {
+        jdbc.update("update qcnc_assessments set administered_by = null where facility_id = ?"
+                + " and administration_type = 'INTERNAL_FACILITATOR'", facilityAId);
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityAId + "/qcnc", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("payload", Map.of("Q1", "3")), headersOf("facilitatorA", "Facil1tatorA!")),
+                Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(jdbc.queryForList("select administered_by from qcnc_assessments where facility_id = ?"
+                + " and administration_type = 'INTERNAL_FACILITATOR' and administered_by is not null", Long.class,
+                facilityAId)).containsOnly(userId("facilitatorA"));
+    }
+
     private Long cycleId(String code) {
         return jdbc.queryForObject("select id from annual_cycles where code = ?", Long.class, code);
     }

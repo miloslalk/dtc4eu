@@ -42,6 +42,15 @@ public class AuthController {
         return authService.refresh(request);
     }
 
+    @Operation(summary = "Change the caller's own password (clears a required change)")
+    @PostMapping("/me/password")
+    public org.springframework.http.ResponseEntity<Void> changePassword(
+            @Valid @RequestBody AuthDtos.ChangePasswordRequest request,
+            @AuthenticationPrincipal AdminUserDetails principal) {
+        authService.changePassword(principal.getUser().getId(), request);
+        return org.springframework.http.ResponseEntity.noContent().build();
+    }
+
     @Operation(summary = "Current CMS user")
     @GetMapping("/me")
     public AuthDtos.MeResponse me(@AuthenticationPrincipal AdminUserDetails principal) {

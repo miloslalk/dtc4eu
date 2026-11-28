@@ -41,7 +41,7 @@ public class SeedAdminRotation implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         if (replaceIfUnrotated()) {
             log.warn("The seeded webadmin's published password was replaced by SEED_ADMIN_PASSWORD: "
-                    + "change it from the CMS Users screen");
+                    + "the CMS asks for a new one at the first sign-in");
         }
     }
 
@@ -56,6 +56,7 @@ public class SeedAdminRotation implements ApplicationRunner {
                                 + "set SEED_ADMIN_PASSWORD to a private bootstrap password (see deploy/DEPLOY.md)");
                     }
                     user.setPasswordHash(passwordEncoder.encode(bootstrapPassword));
+                    user.setMustChangePassword(true); // the bootstrap password is for the first sign-in only
                     adminUserRepository.save(user);
                     return true;
                 })

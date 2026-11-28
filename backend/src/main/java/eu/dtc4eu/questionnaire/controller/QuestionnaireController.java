@@ -58,8 +58,20 @@ public class QuestionnaireController {
 
     @Operation(summary = "The GAS-Set form definition, for previewing it without a facility (FIX-LIST #5)")
     @GetMapping("/instruments/gas-set/schema")
-    public com.fasterxml.jackson.databind.JsonNode gasSetSchema() {
-        return questionnaireService.getGasSetSchema();
+    public com.fasterxml.jackson.databind.JsonNode gasSetSchema(@AuthenticationPrincipal AppUserDetails principal) {
+        com.fasterxml.jackson.databind.JsonNode schema = questionnaireService.getGasSetSchema();
+        // restricted (clinical) sections: shown, as on a facility, only to clinical roles
+        if (principal.hasAnyRole("ADMIN", "SUPER_ADMIN", "RESEARCH_TEAM")) {
+            return schema;
+        }
+        com.fasterxml.jackson.databind.JsonNode copy = schema.deepCopy();
+        java.util.Iterator<com.fasterxml.jackson.databind.JsonNode> sections = copy.path("sections").elements();
+        while (sections.hasNext()) {
+            if (sections.next().path("restricted").asBoolean(false)) {
+                sections.remove();
+            }
+        }
+        return copy;
     }
 
     @Operation(summary = "Per-form profile-header definition (v0.2 register §2.4)")

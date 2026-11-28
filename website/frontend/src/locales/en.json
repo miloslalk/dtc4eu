@@ -32,6 +32,15 @@
     "username": "Username",
     "password": "Password",
     "logout": "Log out",
+    "changePassword": {
+      "title": "Choose a new password",
+      "help": "You signed in with a one-time bootstrap password. Choose your own password to continue.",
+      "current": "Current password",
+      "new": "New password (at least 8 characters)",
+      "confirm": "Repeat the new password",
+      "mismatch": "The two new passwords do not match.",
+      "submit": "Save and continue"
+    },
     "nav": {
       "pages": "Pages",
       "news": "News",

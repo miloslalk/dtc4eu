@@ -151,6 +151,9 @@ public class TernaService {
     @Transactional
     public TernaDto update(Long id, SaveTernaRequest request, AppUserDetails actor) {
         Terna terna = findInScope(id, actor);
+        if (!isAdmin(actor) && !dataScopeService.scopeOf(actor).canWriteTerna(terna.getId())) {
+            throw new AccessDeniedException("Read-only access to this terna");
+        }
         cycleContext.requireWritable();
         requireBuildRights(request, actor);
 
@@ -305,7 +308,7 @@ public class TernaService {
         }
         DataScope scope = dataScopeService.scopeOf(actor);
         for (Long facilityId : request.facilityIds()) {
-            if (!scope.canSeeFacility(facilityId)) {
+            if (!scope.canWriteFacility(facilityId)) {
                 throw NotFoundException.of("Facility", facilityId);
             }
         }

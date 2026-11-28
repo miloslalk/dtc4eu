@@ -76,6 +76,19 @@ class DataScopeServiceTest {
         assertThat(scope.canSeeFacility(anyFacility())).isFalse();
     }
 
+    /** Read-everything roles don't extend a writing role's reach: writes stay within the assignments. */
+    @Test
+    void researchTeamReadsEverywhereButWritesOnlyWhereAssigned() {
+        when(facilityAccessRepository.findFacilityIdsByUserId(7L)).thenReturn(List.of(10L));
+
+        DataScope scope = dataScopeService.scopeOf(principalWithRoles(7L, Role.RESEARCH_TEAM, Role.INTERNAL_FACILITATOR));
+
+        assertThat(scope.canSeeFacility(99L)).isTrue();
+        assertThat(scope.canWriteFacility(10L)).isTrue();
+        assertThat(scope.canWriteFacility(99L)).isFalse();
+        assertThat(dataScopeService.scopeOf(principalWith(1L, Role.ADMIN)).canWriteFacility(99L)).isTrue();
+    }
+
     private AppUserDetails principalWith(Long id, String roleCode) {
         User user = new User();
         user.setUsername("u" + id);
@@ -91,6 +104,24 @@ class DataScopeServiceTest {
             }
         };
         return details;
+    }
+
+    private AppUserDetails principalWithRoles(Long id, String... roleCodes) {
+        User user = new User();
+        user.setUsername("u" + id);
+        user.setPasswordHash("x");
+        for (String code : roleCodes) {
+            Role role = new Role();
+            role.setCode(code);
+            role.setName(code);
+            user.getRoles().add(role);
+        }
+        return new AppUserDetails(user) {
+            @Override
+            public Long getId() {
+                return id;
+            }
+        };
     }
 
     private long anyFacility() {
