@@ -193,6 +193,9 @@ public class QcncStandardsService {
                                     SaveResultsRequest request, AppUserDetails actor) {
         facilityService.findWritable(facilityId, actor);
         requireAdministrator(administrationType, actor);
+        if (administrationType == QcncAssessment.AdministrationType.INTERNAL_FACILITATOR) {
+            facilityService.requireNamedFacilitatorIfAny(facilityId, actor);
+        }
         Long cycleId = cycleContext.requireWritable().getId();
 
         Set<Long> known = standardRepository.findAll().stream().map(QcncStandard::getId)

@@ -10,6 +10,7 @@ import eu.dtc4eu.scoring.service.TernaAnalyticsService;
 import eu.dtc4eu.scoring.service.TernaExportService;
 import eu.dtc4eu.security.AppUserDetails;
 import eu.dtc4eu.security.CycleContext;
+import eu.dtc4eu.security.DataScopeService;
 import eu.dtc4eu.user.entity.Role;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,6 +46,7 @@ public class ScoringController {
     private final TernaAnalyticsService ternaAnalyticsService;
     private final TernaExportService ternaExportService;
     private final CycleContext cycleContext;
+    private final DataScopeService dataScopeService;
     private final AuditService auditService;
 
     @Operation(summary = "Quant-SPWP / Quant-SAWA grids with effectiveness classifications")
@@ -66,6 +69,9 @@ public class ScoringController {
     public FacilityScoresDto recompute(@PathVariable Long facilityId, @RequestParam Long questionnaireId,
                                        @AuthenticationPrincipal AppUserDetails principal) {
         facilityScoringService.facilityInScope(facilityId, principal);
+        if (!dataScopeService.scopeOf(principal).canWriteFacility(facilityId)) {
+            throw new AccessDeniedException("Read-only access to this facility");
+        }
         if (!principal.hasRole(Role.ADMIN) && !principal.hasRole(Role.SUPER_ADMIN)) {
             cycleContext.requireWritable(); // admins may still repair a closed cycle's derived scores
         }

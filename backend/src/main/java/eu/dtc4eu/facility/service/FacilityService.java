@@ -354,6 +354,21 @@ public class FacilityService {
                 .map(p -> principal.getId().equals(p.getInternalFacilitatorId())).orElse(false);
     }
 
+    /**
+     * The Internal Facilitator's QCNC administration: once a facilitator is named on the
+     * facility for the selected cycle, only they (or an administrator) enter it.
+     */
+    void requireNamedFacilitatorIfAny(Long facilityId, AppUserDetails actor) {
+        if (isAdmin(actor)) {
+            return;
+        }
+        Long named = participationRepository.findByFacilityIdAndAnnualCycleId(facilityId, cycleContext.requireId())
+                .map(FacilityCycleParticipation::getInternalFacilitatorId).orElse(null);
+        if (named != null && !named.equals(actor.getId())) {
+            throw new AccessDeniedException("This administration is entered by the facility's Internal Facilitator");
+        }
+    }
+
     private static boolean isAdmin(AppUserDetails principal) {
         return principal.hasRole(Role.ADMIN) || principal.hasRole(Role.SUPER_ADMIN);
     }
@@ -472,6 +487,7 @@ public class FacilityService {
     @Transactional
     public QcncDto putQcnc(Long facilityId, PutQcncRequest request, AppUserDetails actor) {
         findWritable(facilityId, actor);
+        requireNamedFacilitatorIfAny(facilityId, actor);
         Long cycleId = cycleContext.requireWritable().getId();
         QcncAssessment qcnc = qcncRepository
                 .findByFacilityIdAndAnnualCycleIdAndAdministrationType(facilityId, cycleId,

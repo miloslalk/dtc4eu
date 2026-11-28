@@ -49,7 +49,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if (jwtService.isAccessToken(claims)) {
                     AdminUserDetails user = userDetailsService.loadUserByUsername(claims.getSubject());
                     if (user.isEnabled() && user.getUser().isMustChangePassword()
-                            && !ALLOWED_DURING_PASSWORD_CHANGE.contains(request.getRequestURI())) {
+                            && !ALLOWED_DURING_PASSWORD_CHANGE.contains(
+                                    request.getRequestURI().substring(request.getContextPath().length()))) {
                         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                         response.setContentType("application/json");
                         objectMapper.writeValue(response.getOutputStream(), ApiError.of(

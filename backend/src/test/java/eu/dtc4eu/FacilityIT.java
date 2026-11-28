@@ -501,6 +501,45 @@ class FacilityIT {
                 facilityAId)).containsOnly(userId("facilitatorA"));
     }
 
+    /** Recomputing scores is a write: a coordinator who is also a researcher recomputes only where assigned. */
+    @Test
+    @Order(22)
+    void scoreRecomputeNeedsWriteScope() {
+        rest.exchange("/api/v1/users", HttpMethod.POST, new HttpEntity<>(Map.of(
+                "username", "researchCoord", "fullName", "Research Coordinator", "password", "ResC00rd!2026",
+                "roles", List.of("RESEARCH_TEAM", "COORDINATOR"), "facilityIds", List.of(), "ternaIds", List.of()),
+                admin()), Map.class);
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityAId + "/scores/recompute?questionnaireId=1",
+                HttpMethod.POST, new HttpEntity<>(headersOf("researchCoord", "ResC00rd!2026")), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    /** Once a facilitator is named for the cycle, another facilitator with access cannot enter their QCNC. */
+    @Test
+    @Order(23)
+    @SuppressWarnings("unchecked")
+    void onlyTheNamedFacilitatorEntersTheFacilitatorQcnc() {
+        rest.exchange("/api/v1/users", HttpMethod.POST, new HttpEntity<>(Map.of(
+                "username", "facilitatorA2", "fullName", "Second Facilitator", "password", "Facil2tatorA!",
+                "roles", List.of("INTERNAL_FACILITATOR"), "facilityIds", List.of(facilityAId), "ternaIds", List.of()),
+                admin()), Map.class);
+        HttpHeaders other = headersOf("facilitatorA2", "Facil2tatorA!");
+        Number standardId = (Number) ((List<Map<String, Object>>) rest.exchange("/api/v1/facilities/" + facilityAId
+                + "/qcnc-standards", HttpMethod.GET, new HttpEntity<>(admin()), Map.class).getBody().get("standards"))
+                .get(0).get("id");
+
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityAId + "/qcnc-standards/INTERNAL_FACILITATOR",
+                HttpMethod.PUT, new HttpEntity<>(Map.of("results", List.of(Map.of("standardId", standardId,
+                        "conformity", "NC"))), other), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityAId + "/qcnc", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("payload", Map.of("Q1", "1")), other), Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityAId + "/qcnc-standards/INTERNAL_FACILITATOR",
+                HttpMethod.PUT, new HttpEntity<>(Map.of("results", List.of(Map.of("standardId", standardId,
+                        "conformity", "C"))), headersOf("facilitatorA", "Facil1tatorA!")), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
     private Long cycleId(String code) {
         return jdbc.queryForObject("select id from annual_cycles where code = ?", Long.class, code);
     }
