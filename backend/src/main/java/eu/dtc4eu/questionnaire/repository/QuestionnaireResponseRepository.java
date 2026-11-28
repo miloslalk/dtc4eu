@@ -37,10 +37,10 @@ public interface QuestionnaireResponseRepository
 
     /**
      * Where else a pseudonymous code takes part in a cycle: its responses and
-     * member-register entries in other facilities, as (facility_code, category).
+     * member-register entries in other facilities, as (facility_code, category, facility_id).
      * Native SQL keeps the questionnaire domain free of the facility entities.
      */
-    @Query(value = "select f.facility_code, x.category from ("
+    @Query(value = "select f.facility_code, x.category, x.facility_id from ("
             + " select r.facility_id, r.respondent_category as category from questionnaire_responses r"
             + "  where r.annual_cycle_id = :cycleId and upper(r.subject_code) = upper(:code)"
             + "    and r.facility_id is not null and r.facility_id <> :facilityId and r.id <> :excludeId"

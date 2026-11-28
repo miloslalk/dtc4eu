@@ -156,8 +156,7 @@ public class TernaService {
 
         Set<Long> previousCoordinators = ternaCoordinatorRepository.findByTernaId(terna.getId()).stream()
                 .map(TernaCoordinator::getCoordinatorId).collect(Collectors.toSet());
-        if (!dataScopeService.scopeOf(actor).all()
-                && !previousCoordinators.equals(new HashSet<>(request.coordinatorIds()))) {
+        if (!isAdmin(actor) && !previousCoordinators.equals(new HashSet<>(request.coordinatorIds()))) {
             // coordinators gain (or lose) the terna's facilities with it, so only admins re-staff a terna
             throw new AccessDeniedException("Only an administrator can change a terna's coordinators");
         }
@@ -233,7 +232,7 @@ public class TernaService {
         }
         for (User coordinator : coordinators) {
             if (!coordinator.roleCodes().contains(Role.COORDINATOR)) {
-                throw new BadRequestException("User " + coordinator.getUsername() + " does not hold the "
+                throw new BadRequestException("User " + coordinator.getId() + " does not hold the "
                         + "COORDINATOR role");
             }
         }
@@ -301,10 +300,10 @@ public class TernaService {
      * terna itself. Unseen facilities surface as 404, like any out-of-scope read.
      */
     private void requireBuildRights(SaveTernaRequest request, AppUserDetails actor) {
-        DataScope scope = dataScopeService.scopeOf(actor);
-        if (scope.all()) {
+        if (isAdmin(actor)) {
             return;
         }
+        DataScope scope = dataScopeService.scopeOf(actor);
         for (Long facilityId : request.facilityIds()) {
             if (!scope.canSeeFacility(facilityId)) {
                 throw NotFoundException.of("Facility", facilityId);
@@ -313,6 +312,11 @@ public class TernaService {
         if (!request.coordinatorIds().contains(actor.getId())) {
             throw new BadRequestException("A coordinator can only build a terna it coordinates itself");
         }
+    }
+
+    /** The role, not the data scope: research and upper-coordinator scope is read scope. */
+    private static boolean isAdmin(AppUserDetails actor) {
+        return actor.hasRole(Role.ADMIN) || actor.hasRole(Role.SUPER_ADMIN);
     }
 
     private Terna findInScope(Long id, AppUserDetails principal) {

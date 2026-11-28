@@ -346,6 +346,97 @@ class FacilityIT {
         assertThat(recompute.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     }
 
+    /** A non-clinical writer is served the GAS-Set without Section N; saving it neither erases nor plants rows. */
+    @Test
+    @Order(13)
+    @SuppressWarnings("unchecked")
+    void sectionNSurvivesSavesByNonClinicalWriters() {
+        String grid = "/api/v1/facilities/" + facilityAId + "/set-analysis-grid";
+        assertThat(rest.exchange(grid, HttpMethod.PUT, new HttpEntity<>(Map.of("gridVariant", "GAS", "payload", Map.of(
+                "a2_location", "City", "n_users", List.of(Map.of("user_code", "U-01", "sex", "M", "age", 34)))),
+                admin()), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        // coordFacil facilitates B, not A: no clinical access on A
+        assertThat(rest.exchange(grid, HttpMethod.PUT, new HttpEntity<>(Map.of("gridVariant", "GAS", "payload", Map.of(
+                "a2_location", "Town", "n_users", List.of(Map.of("user_code", "FAKE", "sex", "F", "age", 99)))),
+                headersOf("coordFacil", "CoordF4cil!")), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        Map<String, Object> gas = ((List<Map<String, Object>>) rest.exchange(grid, HttpMethod.GET,
+                new HttpEntity<>(admin()), List.class).getBody()).stream()
+                .filter(g -> "GAS".equals(g.get("gridVariant"))).findFirst().orElseThrow();
+        Map<String, Object> payload = (Map<String, Object>) gas.get("payload");
+        assertThat(payload.get("a2_location")).isEqualTo("Town");
+        assertThat((List<Map<String, Object>>) payload.get("n_users")).extracting(u -> u.get("user_code"))
+                .containsExactly("U-01");
+    }
+
+    /** Section N follows the selected cycle: no clinical access where another cycle doesn't name you. */
+    @Test
+    @Order(14)
+    void sectionNIsLimitedToTheCyclesThatNameTheFacilitator() {
+        HttpHeaders facilitator = headersOf("facilitatorA", "Facil1tatorA!");
+        facilitator.set("X-Cycle-Id", String.valueOf(cycleId("2033-2034")));
+        assertThat(sectionKeys(facilityAId, facilitator)).contains("a").doesNotContain("n");
+    }
+
+    /** A closed cycle's roster can't be changed by targeting its member from an open cycle. */
+    @Test
+    @Order(15)
+    @SuppressWarnings("unchecked")
+    void closedCycleMembersCannotBeRemovedFromAnOpenCycle() {
+        Number cycle = (Number) rest.exchange("/api/v1/cycles", HttpMethod.POST,
+                new HttpEntity<>(Map.of("code", "2035-2036"), admin()), Map.class).getBody().get("id");
+        HttpHeaders onThatCycle = admin();
+        onThatCycle.set("X-Cycle-Id", String.valueOf(cycle));
+        String members = "/api/v1/facilities/" + facilityAId + "/members";
+        ResponseEntity<Map> added = rest.exchange(members, HttpMethod.POST,
+                new HttpEntity<>(Map.of("memberCode", "CLOSED-M1", "category", "STAFF"), onThatCycle), Map.class);
+        assertThat(added.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        rest.exchange("/api/v1/cycles/" + cycle, HttpMethod.PUT,
+                new HttpEntity<>(Map.of("status", "CLOSED"), admin()), Map.class);
+
+        assertThat(rest.exchange(members + "/" + added.getBody().get("id"), HttpMethod.DELETE,
+                new HttpEntity<>(admin()), Map.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        List<Map<String, Object>> roster = rest.exchange(members, HttpMethod.GET,
+                new HttpEntity<>(onThatCycle), List.class).getBody();
+        assertThat(roster).extracting(m -> m.get("memberCode")).contains("CLOSED-M1");
+    }
+
+    /** Manual EP history: administrators backfill closed cycles; other assessors edit open ones only. */
+    @Test
+    @Order(16)
+    void onlyAdministratorsBackfillManualEpsOfClosedCycles() {
+        String manual = "/api/v1/facilities/" + facilityAId + "/manual-excellence-points";
+        Map<String, Object> body = Map.of("cycleId", cycleId("2033-2034"), "questionnaireCode", "vivacom",
+                "labels", List.of("1.2"));
+        assertThat(rest.exchange(manual, HttpMethod.PUT, new HttpEntity<>(body, headersOf("coordFacil", "CoordF4cil!")),
+                Map.class).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(rest.exchange(manual, HttpMethod.PUT, new HttpEntity<>(body, admin()), List.class)
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    /** A pseudonymous code's other community is named only to callers who can see that community. */
+    @Test
+    @Order(17)
+    void memberConflictsNameOnlyVisibleCommunities() {
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityBId + "/members", HttpMethod.POST,
+                new HttpEntity<>(Map.of("memberCode", "LEAK-S1", "category", "STAFF"), admin()), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        String members = "/api/v1/facilities/" + facilityAId + "/members";
+        Map<String, Object> again = Map.of("memberCode", "LEAK-S1", "category", "STAFF");
+
+        ResponseEntity<Map> scoped = rest.exchange(members, HttpMethod.POST,
+                new HttpEntity<>(again, headersOf("facilitatorA", "Facil1tatorA!")), Map.class);
+        assertThat(scoped.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat((String) scoped.getBody().get("message")).contains("another community").doesNotContain("F-GR-02");
+        ResponseEntity<Map> byAdmin = rest.exchange(members, HttpMethod.POST, new HttpEntity<>(again, admin()), Map.class);
+        assertThat((String) byAdmin.getBody().get("message")).contains("F-GR-02 as STAFF");
+    }
+
+    private Long cycleId(String code) {
+        return jdbc.queryForObject("select id from annual_cycles where code = ?", Long.class, code);
+    }
+
     private Long userId(String username) {
         return jdbc.queryForObject("select id from users where username = ?", Long.class, username);
     }

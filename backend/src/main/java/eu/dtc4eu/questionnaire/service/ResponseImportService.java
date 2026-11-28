@@ -256,7 +256,8 @@ public class ResponseImportService {
                             + " response in this cycle");
                 }
                 responseService.singleCommunityConflict(cycleId, facilityId, code,
-                        responseService.categoryOf(definition.form()), null).ifPresent(errors::add);
+                        responseService.categoryOf(definition.form()), null, dataScopeService.scopeOf(actor))
+                        .ifPresent(errors::add);
                 if (!roster.isEmpty() && !roster.contains(key)) {
                     errors.add("subject_code " + code + " is not in " + facilityCode + "'s member roster");
                 } else if (roster.isEmpty()) {

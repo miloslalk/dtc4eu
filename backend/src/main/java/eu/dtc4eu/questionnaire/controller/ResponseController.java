@@ -58,6 +58,11 @@ public class ResponseController {
     private static final String DATA_ENTRY =
             "hasAnyRole('SUPER_ADMIN','ADMIN','UPPER_COORDINATOR','COORDINATOR','AUDIT_COORDINATOR','INTERNAL_FACILITATOR')";
 
+    /** Everyone who fills in questionnaires; the research team's scope is read scope. */
+    private static final String RESPONSE_WRITERS = "hasAnyRole('SUPER_ADMIN','ADMIN','UPPER_COORDINATOR','COORDINATOR',"
+            + "'AUDIT_COORDINATOR','INTERNAL_FACILITATOR','EVALUATOR','RESPONDENT','TRAINER','DTC_REPRESENTATIVE',"
+            + "'POLICYMAKER')";
+
     @Operation(summary = "List responses (filters: facility, questionnaire, category, status; cycle implicit)")
     @GetMapping
     public PageResponse<ResponseRowDto> list(@RequestParam(required = false) Long facilityId,
@@ -139,6 +144,7 @@ public class ResponseController {
     @Operation(summary = "Open a response (DRAFT) for a subject code")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize(RESPONSE_WRITERS)
     public ResponseDetailDto create(@Valid @RequestBody CreateResponseRequest request,
                                     @AuthenticationPrincipal AppUserDetails actor) {
         return responseService.create(request, actor);
@@ -146,6 +152,7 @@ public class ResponseController {
 
     @Operation(summary = "Update response header data (DRAFT only)")
     @PutMapping("/{id}")
+    @PreAuthorize(RESPONSE_WRITERS)
     public ResponseDetailDto update(@PathVariable Long id, @Valid @RequestBody UpdateResponseRequest request,
                                     @AuthenticationPrincipal AppUserDetails actor) {
         return responseService.update(id, request, actor);
@@ -153,6 +160,7 @@ public class ResponseController {
 
     @Operation(summary = "Autosave raw answers (Likert + free text); DRAFT only, partial batches allowed")
     @PutMapping("/{id}/items")
+    @PreAuthorize(RESPONSE_WRITERS)
     public SaveItemsResult saveItems(@PathVariable Long id, @Valid @RequestBody SaveItemsRequest request,
                                      @AuthenticationPrincipal AppUserDetails actor) {
         return responseService.saveItems(id, request, actor);
@@ -160,6 +168,7 @@ public class ResponseController {
 
     @Operation(summary = "Submit: validate required items → lock → compute area scores")
     @PostMapping("/{id}/submit")
+    @PreAuthorize(RESPONSE_WRITERS)
     public List<AreaScoreDto> submit(@PathVariable Long id, @AuthenticationPrincipal AppUserDetails actor) {
         return responseService.submit(id, actor);
     }

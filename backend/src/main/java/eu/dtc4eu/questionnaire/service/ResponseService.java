@@ -171,7 +171,7 @@ public class ResponseService {
         validateProfile(form, questionnaire.getCode(), request.profileSnapshot(), false);
         QuestionnaireResponse.RespondentCategory category = form != null ? categoryOf(form)
                 : request.respondentCategory();
-        singleCommunityConflict(cycleId, request.facilityId(), request.subjectCode(), category, null)
+        singleCommunityConflict(cycleId, request.facilityId(), request.subjectCode(), category, null, scope)
                 .ifPresent(message -> {
                     throw new BadRequestException(message);
                 });
@@ -206,7 +206,7 @@ public class ResponseService {
                     .orElseThrow(() -> NotFoundException.of("Facility", request.facilityId()));
         }
         singleCommunityConflict(response.getAnnualCycleId(), request.facilityId(), request.subjectCode(),
-                response.getRespondentCategory(), response.getId())
+                response.getRespondentCategory(), response.getId(), dataScopeService.scopeOf(actor))
                 .ifPresent(message -> {
                     throw new BadRequestException(message);
                 });
@@ -414,7 +414,8 @@ public class ResponseService {
      * facility-less responses are not tied to a person and are not checked.
      */
     Optional<String> singleCommunityConflict(Long cycleId, Long facilityId, String subjectCode,
-                                             QuestionnaireResponse.RespondentCategory category, Long responseId) {
+                                             QuestionnaireResponse.RespondentCategory category, Long responseId,
+                                             DataScope scope) {
         if (facilityId == null || subjectCode == null || category == null
                 || !PERSON_CATEGORIES.contains(category.name())) {
             return Optional.empty();
@@ -425,8 +426,11 @@ public class ResponseService {
             String otherCategory = (String) row[1];
             if (PERSON_CATEGORIES.contains(otherCategory)
                     && (single || "STAFF".equals(otherCategory) || "USER".equals(otherCategory))) {
-                return Optional.of("Subject code " + subjectCode + " already takes part in " + row[0] + " as "
-                        + otherCategory + " in this cycle. Staff and Users are counted in one community per"
+                // pseudonymous codes: name the other community only to callers who can see it
+                String other = scope.canSeeFacility(((Number) row[2]).longValue())
+                        ? row[0] + " as " + otherCategory : "another community";
+                return Optional.of("Subject code " + subjectCode + " already takes part in " + other
+                        + " in this cycle. Staff and Users are counted in one community per"
                         + " cycle; only Family members and Managers can be in several.");
             }
         }

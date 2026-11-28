@@ -381,4 +381,13 @@ class ResponseFlowIT {
                 new HttpEntity<>(Map.of("subjectCode", "SUBJ-SELF", "facilityId", facilityId), respondent), Map.class);
         assertThat(moved.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
+
+    /** The research team reads and exports; it does not fill in or submit responses. */
+    @Test
+    @Order(11)
+    void researchTeamCannotWriteResponses() {
+        ResponseEntity<Map> submit = rest.exchange("/api/v1/responses/999999/submit", HttpMethod.POST,
+                new HttpEntity<>(headersOf("t5research", "T5resePass!")), Map.class);
+        assertThat(submit.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
 }

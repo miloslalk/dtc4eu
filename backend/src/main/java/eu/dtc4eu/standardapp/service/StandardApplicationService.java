@@ -3,6 +3,7 @@ package eu.dtc4eu.standardapp.service;
 import eu.dtc4eu.audit.AuditService;
 import eu.dtc4eu.common.error.ConflictException;
 import eu.dtc4eu.common.error.NotFoundException;
+import eu.dtc4eu.user.entity.Role;
 import eu.dtc4eu.cycle.entity.AnnualCycle;
 import eu.dtc4eu.cycle.repository.AnnualCycleRepository;
 import eu.dtc4eu.facility.entity.Facility;
@@ -211,15 +212,16 @@ public class StandardApplicationService {
 
     /**
      * Replaces the manual EP labels of one facility+cycle+questionnaire.
-     * Deliberately NOT gated on a writable cycle: the whole point is
-     * backfilling historical (closed) cycles.
+     * Administrators may backfill historical (closed) cycles; everyone else
+     * only edits open ones, as closed cycles are read-only.
      */
     @Transactional
     public List<ManualEpDto> putManualEps(Long facilityId, Long cycleId, String questionnaireCode,
                                           List<String> labels, AppUserDetails actor) {
         facilityInScope(facilityId, actor);
-        if (!cycleRepository.existsById(cycleId)) {
-            throw NotFoundException.of("Cycle", cycleId);
+        var cycle = cycleRepository.findById(cycleId).orElseThrow(() -> NotFoundException.of("Cycle", cycleId));
+        if (!cycle.isWritable() && !actor.hasRole(Role.ADMIN) && !actor.hasRole(Role.SUPER_ADMIN)) {
+            throw new ConflictException("Cycle " + cycle.getCode() + " is " + cycle.getStatus() + " and read-only");
         }
         String code = questionnaireCode.trim().toUpperCase();
         manualEpRepository.deleteByFacilityIdAndAnnualCycleIdAndQuestionnaireCode(facilityId, cycleId, code);

@@ -219,6 +219,12 @@ public class FacilityService {
         findInScope(facilityId, actor);
         Long cycleId = cycleContext.requireWritable().getId();
         Long facilitatorId = request.internalFacilitatorId();
+        Long previousFacilitatorId = participationRepository.findByFacilityIdAndAnnualCycleId(facilityId, cycleId)
+                .map(FacilityCycleParticipation::getInternalFacilitatorId).orElse(null);
+        if (!Objects.equals(previousFacilitatorId, facilitatorId) && !isAdmin(actor)) {
+            // naming a facilitator grants them the facility's data, so only admins assign one
+            throw new AccessDeniedException("Only an administrator can change the Internal Facilitator");
+        }
         if (facilitatorId != null) {
             User facilitator = userRepository.findById(facilitatorId)
                     .orElseThrow(() -> new NotFoundException("Internal facilitator user not found"));
@@ -245,11 +251,6 @@ public class FacilityService {
                     created.setAnnualCycleId(cycleId);
                     return created;
                 });
-        Long previousFacilitatorId = participation.getInternalFacilitatorId();
-        if (!Objects.equals(previousFacilitatorId, facilitatorId) && !isAdmin(actor)) {
-            // naming a facilitator grants them the facility's data, so only admins assign one
-            throw new AccessDeniedException("Only an administrator can change the Internal Facilitator");
-        }
         participation.setActivity(request.activity());
         participation.setInternalFacilitatorId(request.internalFacilitatorId());
         participation.setSagDone(request.sagDone());
@@ -278,7 +279,8 @@ public class FacilityService {
     public MemberDto addMember(Long facilityId, AddMemberRequest request, AppUserDetails actor) {
         findInScope(facilityId, actor);
         Long cycleId = cycleContext.requireWritable().getId();
-        checkSingleCommunity(facilityId, cycleId, request.memberCode(), request.category());
+        checkSingleCommunity(facilityId, cycleId, request.memberCode(), request.category(),
+                dataScopeService.scopeOf(actor));
         FacilityMember member = new FacilityMember();
         member.setFacilityId(facilityId);
         member.setAnnualCycleId(cycleId);
@@ -296,7 +298,8 @@ public class FacilityService {
      * So a code is registered once per facility, a STAFF/USER code nowhere else,
      * and no other facility may register a code that is STAFF/USER somewhere.
      */
-    private void checkSingleCommunity(Long facilityId, Long cycleId, String code, FacilityMember.Category category) {
+    private void checkSingleCommunity(Long facilityId, Long cycleId, String code, FacilityMember.Category category,
+                                      DataScope scope) {
         boolean singleCommunity = category == FacilityMember.Category.STAFF || category == FacilityMember.Category.USER;
         for (FacilityMember existing : memberRepository.findByAnnualCycleIdAndMemberCodeIgnoreCase(cycleId, code)) {
             if (existing.getFacilityId().equals(facilityId)) {
@@ -305,10 +308,13 @@ public class FacilityService {
             boolean existingSingle = existing.getCategory() == FacilityMember.Category.STAFF
                     || existing.getCategory() == FacilityMember.Category.USER;
             if (singleCommunity || existingSingle) {
-                String other = facilityRepository.findById(existing.getFacilityId())
-                        .map(Facility::getFacilityCode).orElse("another community");
+                // pseudonymous codes: name the other community only to callers who can see it
+                String other = scope.canSeeFacility(existing.getFacilityId())
+                        ? facilityRepository.findById(existing.getFacilityId())
+                        .map(f -> f.getFacilityCode() + " as " + existing.getCategory()).orElse("another community")
+                        : "another community";
                 throw new ConflictException("Member code " + code + " is already registered in " + other
-                        + " as " + existing.getCategory() + " in this cycle. Staff and Users belong to one"
+                        + " in this cycle. Staff and Users belong to one"
                         + " community per cycle; only Family members and Managers can be in several.");
             }
         }
@@ -317,9 +323,9 @@ public class FacilityService {
     @Transactional
     public void removeMember(Long facilityId, Long memberId, AppUserDetails actor) {
         findInScope(facilityId, actor);
-        cycleContext.requireWritable();
+        Long cycleId = cycleContext.requireWritable().getId();
         FacilityMember member = memberRepository.findById(memberId)
-                .filter(m -> m.getFacilityId().equals(facilityId))
+                .filter(m -> m.getFacilityId().equals(facilityId) && m.getAnnualCycleId().equals(cycleId))
                 .orElseThrow(() -> NotFoundException.of("Member", memberId));
         memberRepository.delete(member);
         auditService.success(actor.getId(), "REMOVE_MEMBER", "facility", facilityId,
@@ -336,15 +342,16 @@ public class FacilityService {
     /**
      * Clinical access to GAS-Set Section N (per-user clinical data, register
      * §11.7): admins, the research team, and an internal facilitator for the
-     * facilities a cycle names them facilitator of (not every facility their
-     * other roles let them see).
+     * facility the selected cycle names them facilitator of (not every facility
+     * their other roles let them see, nor cycles after they were replaced).
      */
     private boolean hasClinicalAccess(Long facilityId, AppUserDetails principal) {
         if (isAdmin(principal) || principal.hasRole(Role.RESEARCH_TEAM)) {
             return true;
         }
-        return principal.hasRole(Role.INTERNAL_FACILITATOR) && participationRepository.findByFacilityId(facilityId)
-                .stream().anyMatch(p -> principal.getId().equals(p.getInternalFacilitatorId()));
+        return principal.hasRole(Role.INTERNAL_FACILITATOR) && participationRepository
+                .findByFacilityIdAndAnnualCycleId(facilityId, cycleContext.requireId())
+                .map(p -> principal.getId().equals(p.getInternalFacilitatorId())).orElse(false);
     }
 
     private static boolean isAdmin(AppUserDetails principal) {
@@ -418,6 +425,20 @@ public class FacilityService {
                     return created;
                 });
         Map<String, Object> payload = request.payload();
+        if (GAS_VARIANT.equals(request.gridVariant()) && !hasClinicalAccess(facilityId, actor)) {
+            // they were served the grid without Section N: keep the stored rows, ignore any sent
+            java.util.Set<String> restricted = restrictedGasKeys();
+            Map<String, Object> merged = new java.util.HashMap<>(payload);
+            merged.keySet().removeAll(restricted);
+            if (grid.getPayload() != null) {
+                grid.getPayload().forEach((key, value) -> {
+                    if (restricted.contains(key)) {
+                        merged.put(key, value);
+                    }
+                });
+            }
+            payload = merged;
+        }
         if (GAS_VARIANT.equals(request.gridVariant())) {
             // lenient validation: the GAS-Set is compiled progressively across the cycle
             Optional<JsonNode> schema = profileSchemaService.find(GAS_SCHEMA_CODE, GAS_SCHEMA_FORM);

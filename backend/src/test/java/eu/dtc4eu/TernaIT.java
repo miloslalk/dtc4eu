@@ -332,4 +332,25 @@ class TernaIT {
                 new HttpEntity<>(payload("T1", "TCS", t1Facilities, List.of(coordinator1Id, coordinator3Id)),
                         admin()), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
     }
+
+    /** Re-staffing needs the admin role: research or upper-coordinator scope doesn't count. */
+    @Test
+    @Order(11)
+    @SuppressWarnings("unchecked")
+    void readScopeRolesCannotReStaffATerna() {
+        ResponseEntity<Map> created = rest.exchange("/api/v1/users", HttpMethod.POST, new HttpEntity<>(Map.of(
+                "username", "coord-research", "fullName", "Coordinator Researcher", "password", "CoordRes3arch!",
+                "roles", List.of("COORDINATOR", "RESEARCH_TEAM")), admin()), Map.class);
+        assertThat(created.getStatusCode()).as(String.valueOf(created.getBody())).isEqualTo(HttpStatus.CREATED);
+        Long researcherId = ((Number) created.getBody().get("id")).longValue();
+        HttpHeaders researcher = headersOf("coord-research", "CoordRes3arch!");
+        Object t1Id = ((List<Map<String, Object>>) rest.exchange("/api/v1/ternas", HttpMethod.GET,
+                new HttpEntity<>(researcher), Map.class).getBody().get("content")).stream()
+                .filter(t -> "T1".equals(t.get("ternaCode"))).findFirst().orElseThrow().get("id");
+
+        ResponseEntity<Map> restaffed = rest.exchange("/api/v1/ternas/" + t1Id, HttpMethod.PUT,
+                new HttpEntity<>(payload("T1", "TCS", facilityIds.subList(0, 3), List.of(coordinator1Id, researcherId)),
+                        researcher), Map.class);
+        assertThat(restaffed.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
 }
