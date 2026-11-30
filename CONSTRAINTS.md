@@ -21,7 +21,7 @@ Checked by `node scripts/floor-guard.mjs` (diff-scoped; exit 0 clean, 1 violatio
 ## Enforced with numbers
 
 `Runs at`: **edit** = `npm run check:fast` (< 5 s), **task** = `npm run check:task`
-(≈ 70 s; run before handing work back), **CI** = `npm run check:full`.
+(≈ 3 min; run before handing work back), **CI** = `npm run check:full`.
 **Soft until 2026-11-30**: the check warns and passes until that date, then blocks
 (`scripts/soft-gate.sh`). A check that cannot run (exit 2) always fails.
 
@@ -29,7 +29,7 @@ Checked by `node scripts/floor-guard.mjs` (diff-scoped; exit 0 clean, 1 violatio
 |-----------|------|-----------|---------|-----------------|
 | Floor | Zero violations in the diff | `node scripts/floor-guard.mjs --base HEAD` (edit), `--base origin/main` (CI) | edit, CI | Agents take the cheapest road to green; these are those roads |
 | Types | Zero errors (TS + javac) | `npm --prefix frontend run typecheck`, `npm --prefix website/frontend run typecheck`; javac via `check:backend` | edit, task | A type error is a bug the compiler already found |
-| Tests | All backend unit tests + ITs pass | `npm run check:backend` (`mvn clean verify`, Testcontainers — Docker must run) | task | The ITs are the platform's safety net for scope rules and scoring |
+| Tests | All platform and website backend unit tests + ITs and all platform frontend unit tests pass | `npm run check:backend` and `npm run check:website` (`mvn clean verify`, Testcontainers — Docker must run); `npm run check:frontend-test` (`node --test`) | task | The ITs are the platform's safety net for scope rules and scoring, and the website's for auth and published-media rules |
 | Secrets | No findings | `bash scripts/secrets-diff.sh` (diff, edit); `gitleaks git . -c .gitleaks.toml --redact` (history, CI) | edit, CI | A leaked key is unrecoverable once pushed; always `--redact` |
 | Coverage | Changed backend lines ≥ 80% covered | `npm run check:diff-coverage` (diff-cover on JaCoCo XML) | task (soft until 2026-11-30) | High enough to force a test, low enough to allow a config line |
 | Architecture | No controller→repository, repository→service/controller/dto, entity→service/controller/dto; no *new* service→controller dependency or domain cycle | `npm run check:arch` (ArchUnit, `backend/src/test/java/eu/dtc4eu/ArchitectureTest.java`) | task (soft until 2026-11-30) | CLAUDE.md's per-domain layering: services own scope checks and auditing |
