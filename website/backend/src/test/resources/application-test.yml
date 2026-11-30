@@ -1,4 +1,9 @@
 # Test profile: the datasource is provided by Testcontainers (@ServiceConnection).
+spring:
+  flyway:
+    # Docker Desktop can forward a fresh container's port a moment after it reports
+    # ready; Flyway's first connection then fails the whole test class (SSL setup error)
+    connect-retries: 3
 app:
   jwt:
     secret: dtc4eu-website-test-secret-key-not-for-prod-0123456789
