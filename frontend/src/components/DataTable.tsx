@@ -54,16 +54,16 @@ export function DataTable<T>({
   const showPagination = onPageChange !== undefined && total > size;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <div className="card overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="bg-blue-600 text-white">
+            <tr className="border-b border-neutral-200 bg-neutral-50/70 text-[11px] uppercase tracking-wider text-neutral-500">
               {columns.map((col) => (
-                <th key={col.key} className={`px-4 py-3 font-semibold ${col.className ?? ''}`}>
+                <th key={col.key} className={`px-4 py-2.5 font-semibold ${col.className ?? ''}`}>
                   {col.sortable && onSortChange ? (
                     <button type="button" onClick={() => toggleSort(col.key)}
-                      className="inline-flex items-center gap-1 hover:text-gold-300">
+                      className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-neutral-900">
                       {col.header}
                       {sortField === col.key && <span aria-hidden>{sortDir === 'desc' ? '▾' : '▴'}</span>}
                     </button>
@@ -75,15 +75,15 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, i) => (
+            {rows.map((row) => (
               <tr
                 key={rowKey(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={`border-t border-neutral-200 ${i % 2 === 1 ? 'bg-blue-50/60' : 'bg-white'}
-                  ${onRowClick ? 'cursor-pointer hover:bg-gold-50' : ''}`}
+                className={`border-t border-neutral-100 transition-colors first:border-t-0 hover:bg-neutral-50
+                  ${onRowClick ? 'cursor-pointer hover:bg-blue-50/50' : ''}`}
               >
                 {columns.map((col) => (
-                  <td key={col.key} className={`px-4 py-2.5 text-neutral-800 ${col.className ?? ''}`}>
+                  <td key={col.key} className={`px-4 py-3 text-neutral-800 ${col.className ?? ''}`}>
                     {col.render(row)}
                   </td>
                 ))}
@@ -93,15 +93,15 @@ export function DataTable<T>({
         </table>
       </div>
       {showPagination && (
-        <div className="flex items-center justify-between border-t border-neutral-200 px-4 py-2 text-sm text-neutral-600">
+        <div className="flex items-center justify-between border-t border-neutral-100 bg-neutral-50/50 px-4 py-2.5 text-sm text-neutral-600">
           <span>{t('common.pageOf', { from, to, total })}</span>
           <div className="flex gap-2">
             <button type="button" disabled={page === 0} onClick={() => onPageChange(page - 1)}
-              className="rounded-md border border-neutral-300 px-3 py-1 font-medium hover:bg-blue-50 disabled:opacity-40">
+              className="rounded-lg border border-neutral-200 bg-white px-3 py-1 font-medium shadow-soft transition-colors hover:bg-neutral-50 disabled:opacity-40">
               {t('common.previous')}
             </button>
             <button type="button" disabled={page >= lastPage} onClick={() => onPageChange(page + 1)}
-              className="rounded-md border border-neutral-300 px-3 py-1 font-medium hover:bg-blue-50 disabled:opacity-40">
+              className="rounded-lg border border-neutral-200 bg-white px-3 py-1 font-medium shadow-soft transition-colors hover:bg-neutral-50 disabled:opacity-40">
               {t('common.next')}
             </button>
           </div>

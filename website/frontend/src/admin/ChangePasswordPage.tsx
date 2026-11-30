@@ -36,7 +36,7 @@ export function ChangePasswordPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-neutral-50 p-4">
       <div className="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-8 shadow-lg shadow-blue-600/5">
-        <h1 className="text-center text-xl font-extrabold text-blue-600">{t('admin.changePassword.title')}</h1>
+        <h1 className="text-center text-2xl font-extrabold tracking-tight text-neutral-900">{t('admin.changePassword.title')}</h1>
         <p className="mt-2 text-center text-sm text-neutral-600">{t('admin.changePassword.help')}</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <FieldLabel label={t('admin.changePassword.current')}>

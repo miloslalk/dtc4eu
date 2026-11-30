@@ -71,7 +71,7 @@ export function QuestionnaireContainer({ questionnaire, formId, answers, onAnswe
         const items = itemsByArea.get(area.id) ?? [];
         if (items.length === 0) return null;
         return (
-          <section key={area.id} className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+          <section key={area.id} className="card overflow-hidden">
             <header className="border-b border-neutral-200 bg-blue-50 px-5 py-3">
               <h2 className="text-sm font-bold text-blue-700">
                 <span className="mr-2 font-mono text-xs">{area.areaCode}</span>
@@ -115,7 +115,7 @@ export function QuestionnaireContainer({ questionnaire, formId, answers, onAnswe
       })}
 
       {orphanItems.length > 0 && (
-        <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <section className="card p-5">
           {orphanItems.map((item) => {
             const answer = answers.get(item.id) ?? { numericValue: null, textValue: null };
             return (

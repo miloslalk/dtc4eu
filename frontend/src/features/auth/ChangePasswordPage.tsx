@@ -65,7 +65,7 @@ export function ChangePasswordPage({ forced = false }: { forced?: boolean }) {
     return (
       <div className="max-w-sm">
         <PageHeader title={t('account.title')} />
-        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">{form}</div>
+        <div className="card p-5">{form}</div>
       </div>
     );
   }

@@ -10,5 +10,5 @@ export function MediaImg({ mediaId, alt = '', className = '' }: {
   if (!url) {
     return <PlaceholderImage className={className} />;
   }
-  return <img src={url} alt={alt} loading="lazy" className={`w-full rounded-xl object-cover ${className}`} />;
+  return <img src={url} alt={alt} loading="lazy" className={`w-full rounded-[var(--radius-lg)] object-cover ${className}`} />;
 }

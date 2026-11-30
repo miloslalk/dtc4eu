@@ -36,28 +36,28 @@ export function PagesListPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight text-blue-600">{t('admin.nav.pages')}</h1>
+        <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900">{t('admin.nav.pages')}</h1>
         <Button onClick={() => setModalOpen(true)}>+ {t('admin.common.create')}</Button>
       </div>
 
       {(pages.data ?? []).length === 0 ? (
         <EmptyState message={t('admin.common.empty')} />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+        <div className="card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="bg-blue-600 text-white">
-                  <th className="px-4 py-3 font-semibold">Title</th>
-                  <th className="px-4 py-3 font-semibold">Slug</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 font-semibold">In nav</th>
-                  <th className="px-4 py-3 font-semibold">Nav order</th>
+                <tr className="border-b border-neutral-200 bg-neutral-50/70 text-[11px] uppercase tracking-wider text-neutral-500">
+                  <th className="px-4 py-2.5 font-semibold">Title</th>
+                  <th className="px-4 py-2.5 font-semibold">Slug</th>
+                  <th className="px-4 py-2.5 font-semibold">Status</th>
+                  <th className="px-4 py-2.5 font-semibold">In nav</th>
+                  <th className="px-4 py-2.5 font-semibold">Nav order</th>
                 </tr>
               </thead>
               <tbody>
-                {(pages.data ?? []).map((page, index) => (
-                  <tr key={page.id} className={`border-t border-neutral-200 ${index % 2 === 1 ? 'bg-blue-50/60' : ''}`}>
+                {(pages.data ?? []).map((page) => (
+                  <tr key={page.id} className="border-t border-neutral-100 transition-colors first:border-t-0 hover:bg-neutral-50">
                     <td className="px-4 py-2.5 font-semibold text-blue-700">
                       <Link to={`/admin/pages/${page.id}`} className="hover:underline">{page.title}</Link>
                     </td>

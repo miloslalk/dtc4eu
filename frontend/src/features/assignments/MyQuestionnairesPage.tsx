@@ -121,7 +121,7 @@ function ProfileConfirmation({ profile, onConfirmed }: { profile: MyProfile; onC
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <PageHeader title={t('my.profileTitle')} subtitle={t('my.profileHint')} />
-      <div className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+      <div className="card space-y-4 p-5">
         <SelectField label={t('my.category')} required value={form.roleCategory}
           onChange={(e) => setForm({ ...form, roleCategory: e.target.value })}>
           <option value="">—</option>
@@ -187,7 +187,7 @@ function TaskCard({ task, facilities }: { task: MyTask; facilities: MyProfile['f
   };
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+    <li className="card flex flex-col gap-3 p-5">
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{task.form.questionnaireCode}</div>

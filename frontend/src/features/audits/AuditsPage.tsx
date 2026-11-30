@@ -46,7 +46,7 @@ export function AuditsPage() {
       ) : (
         <div className="space-y-4">
           {(audits.data ?? []).map((audit) => (
-            <section key={audit.id} className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+            <section key={audit.id} className="card">
               <header className="flex flex-wrap items-center gap-3 border-b border-neutral-200 bg-blue-50 px-5 py-3">
                 <h2 className="font-mono text-sm font-bold text-blue-700">{audit.auditCode}</h2>
                 <StatusTag tone="gold">{t(`audits.types.${audit.auditType}`)}</StatusTag>

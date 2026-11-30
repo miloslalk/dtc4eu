@@ -51,27 +51,28 @@ function AdminShell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50">
-      <header className="border-b-[3px] border-gold-500 bg-blue-600 text-white">
+      <header className="sticky top-0 z-30 border-b border-neutral-200/70 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
-          <img src="/logo.png" alt="" className="size-9 rounded-lg bg-white object-contain p-0.5" />
-          <span className="text-base font-extrabold tracking-wide">{t('admin.title')}</span>
-          <a href="/" target="_blank" rel="noreferrer" className="text-xs text-blue-100 underline hover:text-white">
+          <img src="/logo.png" alt="" className="size-9 rounded-lg bg-white object-contain p-0.5 ring-1 ring-neutral-200" />
+          <span className="text-[15px] font-extrabold tracking-tight text-neutral-900">{t('admin.title')}</span>
+          <a href="/" target="_blank" rel="noreferrer"
+            className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-600 hover:bg-neutral-200">
             dtc4eu.eu ↗
           </a>
           <span className="ml-auto flex items-center gap-3 text-sm">
-            <span className="hidden text-blue-100 sm:inline">{me?.fullName}</span>
+            <span className="hidden font-semibold text-neutral-700 sm:inline">{me?.fullName}</span>
             <button type="button" onClick={logout}
-              className="rounded-lg border border-blue-400 px-3 py-1.5 text-sm font-medium text-blue-50 hover:bg-blue-700">
+              className="rounded-[10px] border border-neutral-200 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-700 shadow-[var(--shadow-sm)] hover:bg-neutral-50">
               {t('admin.logout')}
             </button>
           </span>
         </div>
-        <nav className="mx-auto flex w-full max-w-6xl gap-1 overflow-x-auto px-4 pb-2 sm:px-6" aria-label="CMS">
+        <nav className="mx-auto flex w-full max-w-6xl gap-1 overflow-x-auto px-4 pb-2.5 sm:px-6" aria-label="CMS">
           {items.map((item) => (
             <NavLink key={item.key} to={item.to} end={item.end}
               className={({ isActive }) =>
-                `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
-                  isActive ? 'bg-white text-blue-700' : 'text-blue-100 hover:bg-blue-700'
+                `whitespace-nowrap rounded-[10px] px-3 py-1.5 text-sm font-semibold transition-colors ${
+                  isActive ? 'bg-blue-50 text-blue-700' : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
                 }`
               }>
               {t(`admin.nav.${item.key}`)}
@@ -80,7 +81,7 @@ function AdminShell() {
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <Routes>
           <Route index element={<PagesListPage />} />
           <Route path="pages/:id" element={<PageEditorPage />} />
@@ -94,7 +95,7 @@ function AdminShell() {
         </Routes>
       </main>
 
-      <footer className="border-t border-neutral-200 bg-white">
+      <footer className="border-t border-neutral-200/70 bg-white/60">
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
           <img src="/eu-cofunded.png" alt="Co-funded by the European Union" className="h-9 w-auto" />
         </div>

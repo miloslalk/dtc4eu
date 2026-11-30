@@ -196,9 +196,9 @@ function AreasCard({ questionnaire }: { questionnaire: QuestionnaireDetail }) {
   };
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <section className="card">
       <header className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-blue-600">
+        <h2 className="text-base font-bold tracking-tight text-neutral-900">
           {t('questionnaires.areas')} ({questionnaire.areas.length})
         </h2>
         <Button variant="ghost" className="!px-2.5 !py-1 text-xs" onClick={() => openEditor('new')}>
@@ -351,9 +351,9 @@ function ItemsCard({ questionnaire }: { questionnaire: QuestionnaireDetail }) {
   };
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <section className="card">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-blue-600">
+        <h2 className="text-base font-bold tracking-tight text-neutral-900">
           {t('questionnaires.items')} ({questionnaire.items.length})
         </h2>
         <div className="flex gap-2">
@@ -523,9 +523,9 @@ function FormsCard({ questionnaire }: { questionnaire: QuestionnaireDetail }) {
   };
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <section className="card">
       <header className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-blue-600">
+        <h2 className="text-base font-bold tracking-tight text-neutral-900">
           {t('questionnaires.forms')} ({questionnaire.forms.length})
         </h2>
         <Button variant="ghost" className="!px-2.5 !py-1 text-xs" onClick={() => { setOpen(true); setError(null); }}>

@@ -1,14 +1,14 @@
 import { forwardRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 ' +
-  'placeholder:text-neutral-400 focus:border-blue-400 focus:outline-2 focus:outline-offset-1 focus:outline-gold-500 ' +
+  'w-full rounded-[10px] border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 shadow-soft transition-colors ' +
+  'placeholder:text-neutral-400 hover:border-neutral-300 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 ' +
   'disabled:bg-neutral-100 disabled:text-neutral-500';
 
 function FieldShell({ label, error, required, children }: { label: ReactNode; error?: string; required?: boolean; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-semibold text-neutral-700">
+      <span className="mb-1.5 block text-sm font-semibold text-neutral-800">
         {label}
         {required && <span className="ml-0.5 text-error">*</span>}
       </span>
@@ -71,5 +71,5 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>
 
 /** Bare select for filter bars (no label shell). */
 export const filterInputClass =
-  'rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-800 ' +
-  'focus:outline-2 focus:outline-offset-1 focus:outline-gold-500';
+  'rounded-[10px] border border-neutral-200 bg-white px-3 py-1.5 text-sm text-neutral-800 transition-colors ' +
+  'hover:border-neutral-300 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100';

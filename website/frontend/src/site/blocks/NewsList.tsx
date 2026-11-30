@@ -4,7 +4,6 @@ import { useNews } from '../../lib/publicApi';
 import { mediaUrl } from '../../lib/types';
 import { Container } from '../components/Container';
 import { PlaceholderImage } from '../components/PlaceholderImage';
-import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { num, str } from './helpers';
 
@@ -17,47 +16,42 @@ export function NewsList({ payload }: { payload: Record<string, unknown> }) {
   const posts = news.data ?? [];
 
   return (
-    <section className="py-14">
+    <section className="border-y border-neutral-200/70 bg-white py-20 sm:py-28">
       <Container>
-        {heading && <Reveal><SectionHeading>{heading}</SectionHeading></Reveal>}
+        {heading && <SectionHeading>{heading}</SectionHeading>}
         {posts.length === 0 ? (
           <p className="text-sm text-neutral-500">{t('site.noNews')}</p>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post, index) => {
+          <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {posts.map((post) => {
               const cover = mediaUrl(post.coverMediaId);
               return (
-                <Reveal key={post.slug} delay={index * 90} className="h-full">
-                  <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/70 bg-white shadow-lg shadow-blue-600/5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-blue-600/10">
-                    <Link to={`/news/${post.slug}`} className="relative block overflow-hidden" tabIndex={-1} aria-hidden>
-                      {cover ? (
-                        <img src={cover} alt="" loading="lazy"
-                          className="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                      ) : (
-                        <PlaceholderImage className="aspect-[16/9] min-h-0 rounded-none" />
-                      )}
-                      {post.publishedAt && (
-                        <time dateTime={post.publishedAt}
-                          className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-blue-700 shadow-sm backdrop-blur">
-                          {new Date(post.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                        </time>
-                      )}
+                <article key={post.slug} className="group relative flex flex-col">
+                  <div className="overflow-hidden rounded-[var(--radius-lg)] ring-1 ring-neutral-900/5">
+                    {cover ? (
+                      <img src={cover} alt="" loading="lazy" className="zoom-img aspect-[3/2] w-full object-cover" />
+                    ) : (
+                      <PlaceholderImage className="zoom-img aspect-[3/2] min-h-0 rounded-none" />
+                    )}
+                  </div>
+                  {post.publishedAt && (
+                    <time dateTime={post.publishedAt} className="mt-5 text-sm font-medium text-neutral-500 tabular-nums">
+                      {new Date(post.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    </time>
+                  )}
+                  <h3 className="mt-2 text-xl font-bold leading-snug tracking-tight text-neutral-900">
+                    {/* the link covers the whole card */}
+                    <Link to={`/news/${post.slug}`}
+                      className="link-draw after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500">
+                      {post.title}
                     </Link>
-                    <div className="flex flex-1 flex-col p-6">
-                      <h3 className="text-lg font-bold leading-snug text-blue-700 transition-colors group-hover:text-azure-600">
-                        <Link to={`/news/${post.slug}`} className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500">
-                          {post.title}
-                        </Link>
-                      </h3>
-                      {post.excerpt && <p className="mt-2.5 flex-1 text-sm leading-relaxed text-neutral-600">{post.excerpt}</p>}
-                      <Link to={`/news/${post.slug}`}
-                        className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-azure-500 hover:text-azure-600">
-                        {t('site.readMore')}
-                        <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
-                      </Link>
-                    </div>
-                  </article>
-                </Reveal>
+                  </h3>
+                  {post.excerpt && <p className="mt-3 text-[0.95rem] leading-relaxed text-neutral-600">{post.excerpt}</p>}
+                  <span aria-hidden className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-azure-500">
+                    {t('site.readMore')}
+                    <span className="transition-transform group-hover:translate-x-1">→</span>
+                  </span>
+                </article>
               );
             })}
           </div>

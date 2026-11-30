@@ -107,7 +107,7 @@ export function PageEditorPage() {
         <Link to="/admin" className="text-sm font-medium text-azure-500 hover:underline">← {t('admin.nav.pages')}</Link>
       </div>
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight text-blue-600">{page.data.title}</h1>
+        <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900">{page.data.title}</h1>
         <StatusChip published={published} />
         {dirty && <span className="text-xs font-semibold text-warning">{t('admin.common.unsaved')}</span>}
         {message && <span className="text-xs font-semibold text-success">{message}</span>}
@@ -130,7 +130,7 @@ export function PageEditorPage() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
         {/* metadata panel */}
-        <aside className="space-y-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm lg:sticky lg:top-4">
+        <aside className="card space-y-4 p-4 lg:sticky lg:top-32">
           <FieldLabel label="Title">
             <TextInput value={meta.title} onChange={(e) => { setMeta({ ...meta, title: e.target.value }); touch(); }} />
           </FieldLabel>

@@ -30,7 +30,7 @@ export function BlockEditorCard({ block, index, total, onChange, onMove, onDupli
   };
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <section className="card">
       <header className="flex flex-wrap items-center gap-2 border-b border-neutral-200 bg-blue-50 px-4 py-2.5">
         <button type="button" onClick={() => setCollapsed((c) => !c)}
           className="text-xs font-bold text-blue-400 hover:text-blue-600" aria-label={collapsed ? 'Expand' : 'Collapse'}>

@@ -44,7 +44,7 @@ export function NewsPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight text-blue-600">{t('admin.nav.news')}</h1>
+        <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900">{t('admin.nav.news')}</h1>
         <Button onClick={() => open('new')}>+ {t('admin.common.create')}</Button>
       </div>
 
@@ -53,7 +53,7 @@ export function NewsPage() {
       ) : (
         <div className="space-y-3">
           {(news.data ?? []).map((post) => (
-            <article key={post.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-sm">
+            <article key={post.id} className="card flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-sm font-bold text-blue-700">{post.title}</h2>
                 <p className="truncate font-mono text-xs text-neutral-500">/news/{post.slug}</p>

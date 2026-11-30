@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 export function FilterBar({ children, onClear }: { children: ReactNode; onClear?: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 shadow-sm">
+    <div className="card mb-4 flex flex-wrap items-center gap-2 px-3 py-2.5">
       {children}
       {onClear && (
         <button type="button" onClick={onClear}

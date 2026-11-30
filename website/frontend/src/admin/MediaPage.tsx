@@ -31,7 +31,7 @@ export function MediaPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight text-blue-600">{t('admin.nav.media')}</h1>
+        <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900">{t('admin.nav.media')}</h1>
         <Button loading={upload.isPending} onClick={() => fileInput.current?.click()}>+ {t('admin.common.upload')}</Button>
         <input ref={fileInput} type="file" hidden multiple accept="image/*,application/pdf"
           onChange={(e) => handleUpload(e.target.files)} />
@@ -43,7 +43,7 @@ export function MediaPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {(media.data ?? []).map((asset) => (
-            <figure key={asset.id} className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+            <figure key={asset.id} className="card overflow-hidden">
               {asset.contentType.startsWith('image/') ? (
                 <AdminImage mediaId={asset.id} alt={asset.altText ?? ''} className="aspect-[4/3] w-full object-cover" />
               ) : (
