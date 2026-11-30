@@ -467,6 +467,7 @@
     "scopeFacilities": "Tesis kapsamı",
     "scopeTernas": "Terna kapsamı",
     "scopeHint": "İç kolaylaştırıcılar, değerlendiriciler ve denetim koordinatörleri yalnızca kendi tesislerini; terna koordinatörleri yalnızca kendi ternalarını görür",
+    "superAdminOnly": "Bir Süper Yöneticinin hesabını yalnızca bir Süper Yönetici değiştirebilir.",
     "cyclesTitle": "Yıllık döngüler",
     "newCycle": "Yeni döngü",
     "cycleCode": "Döngü kodu",

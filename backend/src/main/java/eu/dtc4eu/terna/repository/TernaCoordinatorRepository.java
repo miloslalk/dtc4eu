@@ -15,6 +15,20 @@ public interface TernaCoordinatorRepository extends JpaRepository<TernaCoordinat
 
     List<TernaCoordinator> findByTernaIdIn(Collection<Long> ternaIds);
 
+    /**
+     * Candidate coordinators named, in the cycle, as Internal Facilitator of one of
+     * the facilities: rows of [full name, facility code]. Native: participation
+     * belongs to facility/.
+     */
+    @Query(value = "select u.full_name, f.facility_code from facility_cycle_participation p"
+            + " join users u on u.id = p.internal_facilitator_id"
+            + " join facilities f on f.id = p.facility_id"
+            + " where p.annual_cycle_id = :cycleId and p.facility_id in (:facilityIds)"
+            + " and p.internal_facilitator_id in (:coordinatorIds)", nativeQuery = true)
+    List<Object[]> findFacilitatorsAmong(@Param("cycleId") Long cycleId,
+                                         @Param("facilityIds") Collection<Long> facilityIds,
+                                         @Param("coordinatorIds") Collection<Long> coordinatorIds);
+
     @Modifying
     @Query("delete from TernaCoordinator tc where tc.ternaId = :ternaId")
     void deleteByTernaId(@Param("ternaId") Long ternaId);

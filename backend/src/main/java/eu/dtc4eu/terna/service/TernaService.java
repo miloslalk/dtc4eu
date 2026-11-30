@@ -239,6 +239,12 @@ public class TernaService {
                         + "COORDINATOR role");
             }
         }
+        // Simone, 30 Nov 2026: nobody coordinates a terna holding the facility they are Internal Facilitator of
+        ternaCoordinatorRepository.findFacilitatorsAmong(terna.getAnnualCycleId(), facilityIds, coordinatorIds)
+                .stream().findFirst().ifPresent(row -> {
+                    throw new BadRequestException(row[0] + " is the Internal Facilitator of " + row[1]
+                            + " in this cycle and cannot coordinate its terna");
+                });
 
         // up to 3 visit dates with distinct orders 1..3
         List<VisitDateDto> visits = request.visitDates() == null ? List.of() : request.visitDates();
@@ -298,9 +304,9 @@ public class TernaService {
 
     /**
      * Listing a facility on a terna grants its coordinators scope over it, so a
-     * caller without full scope builds only from facilities it already sees (its
-     * admin-assigned pool and its own ternas' members) and must coordinate the
-     * terna itself. Unseen facilities surface as 404, like any out-of-scope read.
+     * caller without full scope builds only from its admin-assigned pool and its
+     * own ternas' members in this cycle, and must coordinate the terna itself.
+     * Other facilities surface as 404, like any out-of-scope read.
      */
     private void requireBuildRights(SaveTernaRequest request, AppUserDetails actor) {
         if (isAdmin(actor)) {
@@ -308,7 +314,7 @@ public class TernaService {
         }
         DataScope scope = dataScopeService.scopeOf(actor);
         for (Long facilityId : request.facilityIds()) {
-            if (!scope.canWriteFacility(facilityId)) {
+            if (!scope.canBuildTernaWith(facilityId)) {
                 throw NotFoundException.of("Facility", facilityId);
             }
         }

@@ -1,11 +1,14 @@
 package eu.dtc4eu.website.media.controller;
 
 import eu.dtc4eu.website.media.entity.MediaAsset;
+import eu.dtc4eu.website.media.service.MediaResponses;
 import eu.dtc4eu.website.media.service.MediaService;
 import eu.dtc4eu.website.security.AdminUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,6 +53,13 @@ public class MediaAdminController {
                            @RequestParam(value = "altText", required = false) String altText,
                            @AuthenticationPrincipal AdminUserDetails principal) {
         return MediaDto.of(mediaService.upload(file, altText, principal.getId()));
+    }
+
+    /** The CMS shows every asset, drafts' included; the public endpoint serves only published ones. */
+    @Operation(summary = "Streams an asset for the CMS library and editors")
+    @GetMapping("/{id}/content")
+    public ResponseEntity<InputStreamResource> content(@PathVariable Long id) {
+        return MediaResponses.inline(mediaService.stream(id), "private, no-store");
     }
 
     @Operation(summary = "Update alt text")

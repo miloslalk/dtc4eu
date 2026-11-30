@@ -21,6 +21,7 @@ import eu.dtc4eu.questionnaire.repository.QuestionnaireRepository;
 import eu.dtc4eu.questionnaire.repository.QuestionnaireResponseRepository;
 import eu.dtc4eu.security.AppUserDetails;
 import eu.dtc4eu.security.CycleContext;
+import eu.dtc4eu.security.DataScope;
 import eu.dtc4eu.security.DataScopeService;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
@@ -36,6 +37,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -219,8 +221,12 @@ public class ResponseImportService {
                                    boolean commit, AppUserDetails actor) {
         Definition definition = definition(questionnaireId, formId);
         Long cycleId = commit ? cycleContext.requireWritable().getId() : cycleContext.requireId();
-        if (!dataScopeService.scopeOf(actor).canSeeFacility(facilityId)) {
+        DataScope scope = dataScopeService.scopeOf(actor);
+        if (!scope.canSeeFacility(facilityId)) {
             throw NotFoundException.of("Facility", facilityId);
+        }
+        if (commit && !scope.canRespondFor(facilityId)) {
+            throw new AccessDeniedException("Read-only access to this facility");
         }
         String facilityCode = responseRepository.findFacilityCode(facilityId)
                 .orElseThrow(() -> NotFoundException.of("Facility", facilityId));

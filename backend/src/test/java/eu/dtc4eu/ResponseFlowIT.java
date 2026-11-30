@@ -73,9 +73,14 @@ class ResponseFlowIT {
                 "name", "Response Flow TC"), admin()), Map.class);
         facilityId = ((Number) facility.getBody().get("id")).longValue();
 
-        rest.exchange("/api/v1/users", HttpMethod.POST, new HttpEntity<>(Map.of(
+        Number facilitatorId = (Number) rest.exchange("/api/v1/users", HttpMethod.POST, new HttpEntity<>(Map.of(
                 "username", "t5facilitator", "fullName", "T5 Facilitator", "password", "T5facilPass!",
-                "roles", List.of("INTERNAL_FACILITATOR"), "facilityIds", List.of(facilityId)), admin()), Map.class);
+                "roles", List.of("INTERNAL_FACILITATOR"), "facilityIds", List.of(facilityId)), admin()), Map.class)
+                .getBody().get("id");
+        // named for this cycle: the facility grant alone gives read access only (Simone, 30 Nov 2026)
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityId + "/participation", HttpMethod.POST,
+                new HttpEntity<>(Map.of("activity", "VISITING_TERNA", "internalFacilitatorId", facilitatorId),
+                        admin()), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
         rest.exchange("/api/v1/users", HttpMethod.POST, new HttpEntity<>(Map.of(
                 "username", "t5research", "fullName", "T5 Research", "password", "T5resePass!",
                 "roles", List.of("RESEARCH_TEAM")), admin()), Map.class);

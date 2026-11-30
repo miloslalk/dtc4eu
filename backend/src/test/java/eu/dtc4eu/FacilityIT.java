@@ -48,6 +48,7 @@ class FacilityIT {
 
     private static Long facilityAId;
     private static Long facilityBId;
+    private static List<Long> ternaAMembers;
 
     private HttpHeaders headersOf(String username, String password) {
         TokenResponse tokens = rest.postForEntity("/api/v1/auth/login",
@@ -89,6 +90,10 @@ class FacilityIT {
                 "username", "facilitatorA", "fullName", "Facilitator A", "password", "Facil1tatorA!",
                 "roles", List.of("INTERNAL_FACILITATOR"), "facilityIds", List.of(facilityAId),
                 "ternaIds", List.of()), admin()), Map.class);
+        // edit rights come from being named for the cycle, not from the facility grant (Simone, 30 Nov 2026)
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityAId + "/participation", HttpMethod.POST,
+                new HttpEntity<>(Map.of("activity", "VISITING_TERNA", "internalFacilitatorId",
+                        userId("facilitatorA")), admin()), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
 
         HttpHeaders facilitator = headersOf("facilitatorA", "Facil1tatorA!");
 
@@ -110,13 +115,16 @@ class FacilityIT {
     void participationIsSettablePerCycleAndUpserts() {
         HttpHeaders facilitator = headersOf("facilitatorA", "Facil1tatorA!");
 
+        Long self = userId("facilitatorA");
         ResponseEntity<Map> set = rest.exchange("/api/v1/facilities/" + facilityAId + "/participation",
-                HttpMethod.POST, new HttpEntity<>(Map.of("activity", "VISITING_TERNA"), facilitator), Map.class);
+                HttpMethod.POST, new HttpEntity<>(Map.of("activity", "VISITING_TERNA",
+                        "internalFacilitatorId", self), facilitator), Map.class);
         assertThat(set.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         // upsert: switching activity for the same cycle replaces, not duplicates
         ResponseEntity<Map> replaced = rest.exchange("/api/v1/facilities/" + facilityAId + "/participation",
-                HttpMethod.POST, new HttpEntity<>(Map.of("activity", "QUALITY_AUDIT"), facilitator), Map.class);
+                HttpMethod.POST, new HttpEntity<>(Map.of("activity", "QUALITY_AUDIT",
+                        "internalFacilitatorId", self), facilitator), Map.class);
         assertThat(replaced.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(replaced.getBody().get("activity")).isEqualTo("QUALITY_AUDIT");
 
@@ -283,9 +291,9 @@ class FacilityIT {
     void onlyAnAdministratorAssignsTheInternalFacilitator() {
         Long facilitatorAId = userId("facilitatorA");
         HttpHeaders facilitator = headersOf("facilitatorA", "Facil1tatorA!");
+        // a named facilitator cannot remove (or replace) themselves either
         ResponseEntity<Map> self = rest.exchange("/api/v1/facilities/" + facilityAId + "/participation",
-                HttpMethod.POST, new HttpEntity<>(Map.of("activity", "QUALITY_AUDIT",
-                        "internalFacilitatorId", facilitatorAId), facilitator), Map.class);
+                HttpMethod.POST, new HttpEntity<>(Map.of("activity", "QUALITY_AUDIT"), facilitator), Map.class);
         assertThat(self.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
 
         assertThat(rest.exchange("/api/v1/facilities/" + facilityAId + "/participation", HttpMethod.POST,
@@ -312,6 +320,8 @@ class FacilityIT {
                 "facilityIds", List.of(facilityAId, facilityBId), "ternaIds", List.of()), admin()), Map.class);
         HttpHeaders dualRole = headersOf("coordFacil", "CoordF4cil!");
         assertThat(sectionKeys(facilityBId, dualRole)).contains("a").doesNotContain("n");
+        // coordinating facility A's terna this cycle is what lets coordFacil edit A (Simone, 30 Nov 2026)
+        coordinateFacilityA("coordFacil");
 
         assertThat(rest.exchange("/api/v1/facilities/" + facilityBId + "/participation", HttpMethod.POST,
                 new HttpEntity<>(Map.of("activity", "VISITING_TERNA", "internalFacilitatorId", userId("coordFacil")),
@@ -328,6 +338,13 @@ class FacilityIT {
         ResponseEntity<Map> created = rest.exchange("/api/v1/cycles", HttpMethod.POST,
                 new HttpEntity<>(Map.of("code", "2033-2034"), admin()), Map.class);
         Number closedCycleId = (Number) created.getBody().get("id");
+        // coordFacil coordinates facility A's terna in that cycle too, so only the closure refuses it
+        HttpHeaders adminOnNew = admin();
+        adminOnNew.set("X-Cycle-Id", String.valueOf(closedCycleId));
+        assertThat(rest.exchange("/api/v1/ternas", HttpMethod.POST, new HttpEntity<>(Map.of(
+                "ternaCode", "FIT-T1", "ternaType", "TCS", "facilityIds", ternaAMembers,
+                "coordinatorIds", List.of(userId("coordFacil"), userId("coordPartner"))), adminOnNew), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
         rest.exchange("/api/v1/cycles/" + closedCycleId, HttpMethod.PUT,
                 new HttpEntity<>(Map.of("status", "CLOSED"), admin()), Map.class);
 
@@ -452,14 +469,23 @@ class FacilityIT {
         assertThat((String) byAdmin.getBody().get("message")).contains("F-GR-02 as STAFF");
     }
 
-    /** Research-team reach is read reach: a facilitator who is also a researcher writes only where assigned. */
+    /**
+     * Research-team reach is read reach: a facilitator who is also a researcher writes
+     * only where this cycle names them, not where a facility grant alone reaches.
+     */
     @Test
     @Order(19)
     void readEverywhereRolesDoNotExtendWriteRights() {
+        Long facilityCId = ((Number) rest.exchange("/api/v1/facilities", HttpMethod.POST, new HttpEntity<>(Map.of(
+                "facilityCode", "F-RF-03", "facilityType", "GA", "name", "Research Facilitator Community"),
+                admin()), Map.class).getBody().get("id")).longValue();
         rest.exchange("/api/v1/users", HttpMethod.POST, new HttpEntity<>(Map.of(
                 "username", "researchFacil", "fullName", "Research Facilitator", "password", "ResF4cil!2026",
                 "roles", List.of("RESEARCH_TEAM", "INTERNAL_FACILITATOR"), "facilityIds", List.of(facilityAId),
                 "ternaIds", List.of()), admin()), Map.class);
+        rest.exchange("/api/v1/facilities/" + facilityCId + "/participation", HttpMethod.POST,
+                new HttpEntity<>(Map.of("activity", "VISITING_TERNA", "internalFacilitatorId",
+                        userId("researchFacil")), admin()), Map.class);
         HttpHeaders researcher = headersOf("researchFacil", "ResF4cil!2026");
 
         assertThat(rest.exchange("/api/v1/facilities/" + facilityBId, HttpMethod.GET, new HttpEntity<>(researcher),
@@ -469,6 +495,9 @@ class FacilityIT {
                 .getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(rest.exchange("/api/v1/facilities/" + facilityAId + "/members", HttpMethod.POST,
                 new HttpEntity<>(Map.of("memberCode", "RF-A1", "category", "FAMILY"), researcher), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(rest.exchange("/api/v1/facilities/" + facilityCId + "/members", HttpMethod.POST,
+                new HttpEntity<>(Map.of("memberCode", "RF-C1", "category", "FAMILY"), researcher), Map.class)
                 .getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 
@@ -542,6 +571,24 @@ class FacilityIT {
 
     private Long cycleId(String code) {
         return jdbc.queryForObject("select id from annual_cycles where code = ?", Long.class, code);
+    }
+
+    /** A TCS terna of the current cycle with facility A, coordinated by the user and a second coordinator. */
+    private void coordinateFacilityA(String username) {
+        List<Long> members = new java.util.ArrayList<>(List.of(facilityAId));
+        ternaAMembers = members;
+        for (String code : List.of("F-TC-03", "F-TC-04")) {
+            members.add(((Number) rest.exchange("/api/v1/facilities", HttpMethod.POST, new HttpEntity<>(Map.of(
+                    "facilityCode", code, "facilityType", "TC", "name", code), admin()), Map.class)
+                    .getBody().get("id")).longValue());
+        }
+        Number partner = (Number) rest.exchange("/api/v1/users", HttpMethod.POST, new HttpEntity<>(Map.of(
+                "username", "coordPartner", "fullName", "Coordinator Partner", "password", "CoordP4rtner!",
+                "roles", List.of("COORDINATOR")), admin()), Map.class).getBody().get("id");
+        assertThat(rest.exchange("/api/v1/ternas", HttpMethod.POST, new HttpEntity<>(Map.of(
+                "ternaCode", "FIT-T1", "ternaType", "TCS", "facilityIds", members,
+                "coordinatorIds", List.of(userId(username), partner)), admin()), Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.CREATED);
     }
 
     private Long userId(String username) {

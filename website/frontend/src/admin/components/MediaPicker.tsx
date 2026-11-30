@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useMedia, useMediaMutations, type Media } from '../adminApi';
 import { apiErrorMessage } from '../../lib/api';
+import { AdminImage } from './AdminImage';
 import { Button, Modal } from './ui';
 
 /** Grid picker over the media library with inline upload. */
@@ -48,7 +49,7 @@ export function MediaPickerModal({ open, onClose, onPick, imagesOnly = true }: {
             <button key={asset.id} type="button" onClick={() => { onPick(asset); onClose(); }}
               className="group overflow-hidden rounded-lg border border-neutral-200 text-left hover:border-blue-400">
               {asset.contentType.startsWith('image/') ? (
-                <img src={asset.url} alt={asset.altText ?? ''} className="aspect-square w-full object-cover" />
+                <AdminImage mediaId={asset.id} alt={asset.altText ?? ''} className="aspect-square w-full object-cover" />
               ) : (
                 <span className="flex aspect-square items-center justify-center bg-neutral-100 text-2xl">📄</span>
               )}
@@ -72,7 +73,7 @@ export function MediaField({ value, onChange, label = 'Image' }: {
       <span className="mb-1 block text-xs font-semibold text-neutral-600">{label}</span>
       <div className="flex items-center gap-3">
         {value !== null ? (
-          <img src={`/api/public/media/${value}`} alt="" className="size-14 rounded-lg border border-neutral-200 object-cover" />
+          <AdminImage mediaId={value} alt="" className="size-14 rounded-lg border border-neutral-200 object-cover" />
         ) : (
           <span className="flex size-14 items-center justify-center rounded-lg border border-dashed border-neutral-300 text-xs text-neutral-400">
             none

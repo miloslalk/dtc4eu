@@ -231,6 +231,12 @@ public class FacilityService {
             if (!facilitator.roleCodes().contains(Role.INTERNAL_FACILITATOR)) {
                 throw new BadRequestException(facilitator.getFullName() + " does not have the Internal Facilitator role");
             }
+            // Simone, 30 Nov 2026: nobody facilitates a facility of a terna they coordinate
+            if (!facilitatorId.equals(previousFacilitatorId)
+                    && participationRepository.coordinatesTernaOf(facilitatorId, facilityId, cycleId)) {
+                throw new BadRequestException(facilitator.getFullName() + " coordinates this facility's terna"
+                        + " in this cycle and cannot be its Internal Facilitator");
+            }
             // Simone, 24 Nov 2026: one community per Internal Facilitator per annual cycle
             participationRepository.findByAnnualCycleIdAndInternalFacilitatorId(cycleId, facilitatorId).stream()
                     .filter(other -> !other.getFacilityId().equals(facilityId))
@@ -366,6 +372,21 @@ public class FacilityService {
                 .map(FacilityCycleParticipation::getInternalFacilitatorId).orElse(null);
         if (named != null && !named.equals(actor.getId())) {
             throw new AccessDeniedException("This administration is entered by the facility's Internal Facilitator");
+        }
+    }
+
+    /**
+     * The coordinators' external QCNC views are never entered by the facility's own
+     * Internal Facilitator (Simone, 30 Nov 2026), even where legacy data names them as both.
+     */
+    void requireNotNamedFacilitator(Long facilityId, AppUserDetails actor) {
+        if (isAdmin(actor)) {
+            return;
+        }
+        Long named = participationRepository.findByFacilityIdAndAnnualCycleId(facilityId, cycleContext.requireId())
+                .map(FacilityCycleParticipation::getInternalFacilitatorId).orElse(null);
+        if (actor.getId().equals(named)) {
+            throw new AccessDeniedException("The facility's Internal Facilitator cannot enter the coordinators' view");
         }
     }
 

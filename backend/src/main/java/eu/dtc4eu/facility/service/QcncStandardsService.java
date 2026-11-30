@@ -195,6 +195,8 @@ public class QcncStandardsService {
         requireAdministrator(administrationType, actor);
         if (administrationType == QcncAssessment.AdministrationType.INTERNAL_FACILITATOR) {
             facilityService.requireNamedFacilitatorIfAny(facilityId, actor);
+        } else {
+            facilityService.requireNotNamedFacilitator(facilityId, actor);
         }
         Long cycleId = cycleContext.requireWritable().getId();
 

@@ -467,6 +467,7 @@
     "scopeFacilities": "Zakres placówek",
     "scopeTernas": "Zakres tern",
     "scopeHint": "Facylitatorzy wewnętrzni, ewaluatorzy i koordynatorzy audytu widzą tylko swoje placówki; koordynatorzy tern tylko swoje terny",
+    "superAdminOnly": "Tylko Super Administrator może zmienić konto Super Administratora.",
     "cyclesTitle": "Cykle roczne",
     "newCycle": "Nowy cykl",
     "cycleCode": "Kod cyklu",

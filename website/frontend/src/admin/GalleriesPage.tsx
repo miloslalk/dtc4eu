@@ -5,6 +5,7 @@ import { apiErrorMessage } from '../lib/api';
 import { Button, EmptyState, FieldLabel, Modal, TextInput } from './components/ui';
 import { MediaPickerModal } from './components/MediaPicker';
 import { Spinner } from '../site/components/Spinner';
+import { AdminImage } from './components/AdminImage';
 
 export function GalleriesPage() {
   const { t } = useTranslation();
@@ -61,7 +62,7 @@ export function GalleriesPage() {
                 <div className="grid grid-cols-3 gap-3 p-4 sm:grid-cols-4 lg:grid-cols-6">
                   {gallery.images.map((image, index) => (
                     <figure key={image.id} className="group relative overflow-hidden rounded-lg border border-neutral-200">
-                      <img src={image.url} alt={image.altText} className="aspect-square w-full object-cover" />
+                      <AdminImage mediaId={image.mediaId} alt={image.altText} className="aspect-square w-full object-cover" />
                       <span className="absolute inset-x-0 bottom-0 flex justify-center gap-1 bg-neutral-900/60 py-1 opacity-0 transition-opacity group-hover:opacity-100">
                         <MiniBtn label={t('admin.common.moveUp')} disabled={index === 0}
                           onClick={() => {

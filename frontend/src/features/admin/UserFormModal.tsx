@@ -5,6 +5,7 @@ import { Button } from '../../components/Button';
 import { TextField } from '../../components/fields';
 import { Link } from 'react-router-dom';
 import { apiErrorMessage } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
 import { useCycle } from '../../lib/cycle';
 import { cycleLabel } from '../../lib/types';
 import type { RoleCode } from '../../lib/types';
@@ -38,6 +39,7 @@ export function UserFormModal({ open, userId, onClose }: Props) {
   const { t } = useTranslation();
   const isEdit = userId !== null;
   const { data: detail } = useUserDetail(open ? userId : null);
+  const { hasAnyRole } = useAuth();
   const save = useSaveUser();
 
   const [form, setForm] = useState(emptyForm);
@@ -107,6 +109,11 @@ export function UserFormModal({ open, userId, onClose }: Props) {
     }
   };
 
+  // Super Admin ranks above Admin: only a Super Admin grants the role or changes such an account
+  const callerIsSuperAdmin = hasAnyRole('SUPER_ADMIN');
+  const lockedSuperAdmin = isEdit && !callerIsSuperAdmin && (detail?.roles ?? []).includes('SUPER_ADMIN');
+  const grantableRoles = callerIsSuperAdmin ? ALL_ROLES : ALL_ROLES.filter((role) => role !== 'SUPER_ADMIN');
+
   return (
     <Modal
       title={isEdit ? t('admin.editUser') : t('admin.newUser')}
@@ -115,11 +122,14 @@ export function UserFormModal({ open, userId, onClose }: Props) {
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button onClick={handleSubmit} loading={save.isPending}>{t('common.save')}</Button>
+          <Button onClick={handleSubmit} loading={save.isPending} disabled={lockedSuperAdmin}>{t('common.save')}</Button>
         </>
       }
     >
       <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1">
+        {lockedSuperAdmin && (
+          <p className="rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-700">{t('admin.superAdminOnly')}</p>
+        )}
         {!isEdit && (
           <TextField label={t('auth.username')} required value={form.username}
             onChange={(e) => setForm({ ...form, username: e.target.value })} />
@@ -154,7 +164,7 @@ export function UserFormModal({ open, userId, onClose }: Props) {
         <fieldset>
           <legend className="mb-1 text-sm font-semibold text-neutral-700">{t('admin.roles')} *</legend>
           <div className="grid gap-1.5 sm:grid-cols-2">
-            {ALL_ROLES.map((role) => (
+            {grantableRoles.map((role) => (
               <label key={role} className="flex items-center gap-2 text-sm text-neutral-700">
                 <input
                   type="checkbox"

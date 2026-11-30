@@ -5,6 +5,7 @@ import eu.dtc4eu.website.contact.dto.ContactDtos;
 import eu.dtc4eu.website.contact.service.ContactService;
 import eu.dtc4eu.website.gallery.dto.GalleryDtos;
 import eu.dtc4eu.website.gallery.service.GalleryService;
+import eu.dtc4eu.website.media.service.MediaResponses;
 import eu.dtc4eu.website.media.service.MediaService;
 import eu.dtc4eu.website.news.entity.NewsPost;
 import eu.dtc4eu.website.news.repository.NewsPostRepository;
@@ -18,7 +19,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -54,6 +54,7 @@ public class PublicSiteController {
     private final MediaService mediaService;
     private final SettingsService settingsService;
     private final ContactService contactService;
+    private final PublishedContent publishedContent;
 
     public record NavItem(String slug, String label) {
     }
@@ -122,32 +123,32 @@ public class PublicSiteController {
                 post.getCoverMediaId(), post.getPublishedAt()));
     }
 
-    @Operation(summary = "A gallery with its ordered images")
+    @Operation(summary = "A gallery with its ordered images, while a published page shows it")
     @GetMapping("/galleries/{slug}")
     public ResponseEntity<GalleryDtos.GalleryDto> gallery(@PathVariable String slug) {
-        return cached(galleryService.getBySlug(slug));
+        GalleryDtos.GalleryDto gallery = galleryService.getBySlug(slug);
+        if (!publishedContent.galleryIsPublic(gallery.id())) {
+            throw new NotFoundException("Gallery '" + slug + "' not found");
+        }
+        return cached(gallery);
     }
 
     @Operation(summary = "A gallery by id (GALLERY page blocks reference galleries by id)")
     @GetMapping("/galleries/id/{id}")
     public ResponseEntity<GalleryDtos.GalleryDto> galleryById(@PathVariable Long id) {
+        if (!publishedContent.galleryIsPublic(id)) {
+            throw NotFoundException.of("Gallery", id);
+        }
         return cached(galleryService.get(id));
     }
 
-    @Operation(summary = "Streams a media object (images, PDFs)")
+    @Operation(summary = "Streams a media object (images, PDFs) that published content uses")
     @GetMapping("/media/{id}")
     public ResponseEntity<org.springframework.core.io.InputStreamResource> media(@PathVariable Long id) {
-        MediaService.StreamedMedia streamed = mediaService.stream(id);
-        ResponseEntity.BodyBuilder response = ResponseEntity.ok();
-        if (needsSandbox(streamed.asset().getContentType())) {
-            response.header("Content-Security-Policy", MEDIA_SANDBOX);
+        if (!publishedContent.mediaIsPublic(id)) {
+            throw NotFoundException.of("Media asset", id);
         }
-        return response
-                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
-                .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "inline; filename=\"" + streamed.asset().getFilename().replace("\"", "") + "\"")
-                .contentType(MediaType.parseMediaType(streamed.asset().getContentType()))
-                .body(streamed.resource());
+        return MediaResponses.inline(mediaService.stream(id), "public, max-age=86400");
     }
 
     @Operation(summary = "Site-wide settings (footer, disclaimer, contact email...)")
@@ -162,15 +163,11 @@ public class PublicSiteController {
         contactService.submit(request);
     }
 
-    /**
-     * Uploads are served from the site's own origin, so an SVG opened directly
-     * could run its scripts there; the sandbox stops that (an {@code <img>} never
-     * runs them anyway). PDFs are exempt: browsers refuse to show a sandboxed PDF.
-     */
-    static final String MEDIA_SANDBOX = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox";
+    /** Kept here for the public endpoint's contract; the CMS serves its library the same way. */
+    static final String MEDIA_SANDBOX = MediaResponses.MEDIA_SANDBOX;
 
     static boolean needsSandbox(String contentType) {
-        return !"application/pdf".equals(contentType);
+        return MediaResponses.needsSandbox(contentType);
     }
 
     private <T> ResponseEntity<T> cached(T body) {

@@ -4,6 +4,7 @@ import { useMedia, useMediaMutations } from './adminApi';
 import { apiErrorMessage } from '../lib/api';
 import { Button, EmptyState, TextInput } from './components/ui';
 import { Spinner } from '../site/components/Spinner';
+import { AdminImage } from './components/AdminImage';
 
 export function MediaPage() {
   const { t } = useTranslation();
@@ -44,7 +45,7 @@ export function MediaPage() {
           {(media.data ?? []).map((asset) => (
             <figure key={asset.id} className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
               {asset.contentType.startsWith('image/') ? (
-                <img src={asset.url} alt={asset.altText ?? ''} className="aspect-[4/3] w-full object-cover" />
+                <AdminImage mediaId={asset.id} alt={asset.altText ?? ''} className="aspect-[4/3] w-full object-cover" />
               ) : (
                 <span className="flex aspect-[4/3] items-center justify-center bg-neutral-100 text-4xl">📄</span>
               )}

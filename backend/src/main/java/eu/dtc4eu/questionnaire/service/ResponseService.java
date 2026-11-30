@@ -195,7 +195,7 @@ public class ResponseService {
 
     @Transactional
     public ResponseDetailDto update(Long id, UpdateResponseRequest request, AppUserDetails actor) {
-        QuestionnaireResponse response = findInScope(id, actor);
+        QuestionnaireResponse response = findWritable(id, actor);
         requireDraft(response);
         cycleContext.requireWritable();
 
@@ -230,7 +230,7 @@ public class ResponseService {
     /** Autosave: upsert raw answers while DRAFT; Likert values validated against the scale bounds. */
     @Transactional
     public SaveItemsResult saveItems(Long id, SaveItemsRequest request, AppUserDetails actor) {
-        QuestionnaireResponse response = findInScope(id, actor);
+        QuestionnaireResponse response = findWritable(id, actor);
         requireDraft(response);
         cycleContext.requireWritable();
 
@@ -281,7 +281,7 @@ public class ResponseService {
     /** Submit: validate required items → lock → compute scores (spec T5). */
     @Transactional
     public List<AreaScoreDto> submit(Long id, AppUserDetails actor) {
-        QuestionnaireResponse response = findInScope(id, actor);
+        QuestionnaireResponse response = findWritable(id, actor);
         requireDraft(response);
         cycleContext.requireWritable();
 
@@ -468,6 +468,20 @@ public class ResponseService {
                         || Objects.equals(r.getCreatedBy(), principal.getId())
                         || (r.getFacilityId() != null && scope.canSeeFacility(r.getFacilityId())))
                 .orElseThrow(() -> NotFoundException.of("Response", id));
+    }
+
+    /**
+     * Draft edits: one's own responses, or those of facilities in this cycle's
+     * write scope; a facility read from an earlier cycle's assignment stays read-only.
+     */
+    private QuestionnaireResponse findWritable(Long id, AppUserDetails actor) {
+        QuestionnaireResponse response = findInScope(id, actor);
+        DataScope scope = dataScopeService.scopeOf(actor);
+        if (!scope.all() && !Objects.equals(response.getCreatedBy(), actor.getId())
+                && (response.getFacilityId() == null || !scope.canWriteFacility(response.getFacilityId()))) {
+            throw new AccessDeniedException("Read-only access to this response");
+        }
+        return response;
     }
 
     private Specification<QuestionnaireResponse> specification(Long facilityId, Long questionnaireId,

@@ -23,6 +23,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,6 +85,7 @@ public class UserAdminService {
 
     @Transactional
     public UserDetailDto create(CreateUserRequest request, AppUserDetails actor) {
+        requireSuperAdminFor(request.roles(), Set.of());
         if (userRepository.existsByUsername(request.username())) {
             throw new ConflictException("Username already taken");
         }
@@ -105,6 +109,7 @@ public class UserAdminService {
     @Transactional
     public UserDetailDto update(Long id, UpdateUserRequest request, AppUserDetails actor) {
         User user = find(id);
+        requireSuperAdminFor(request.roles(), user.roleCodes());
         if (request.email() != null && !request.email().isBlank()
                 && !request.email().equals(user.getEmail()) && userRepository.existsByEmail(request.email())) {
             throw new ConflictException("Email already in use");
@@ -130,6 +135,23 @@ public class UserAdminService {
         replaceScope(user.getId(), request.facilityIds(), request.ternaIds());
         auditService.success(actor.getId(), "UPDATE", "user", user.getId());
         return detail(user);
+    }
+
+    /**
+     * Super Admin ranks above Admin (Simone, 30 Nov 2026): only a Super Admin
+     * grants the role or changes an account that holds it (password, roles,
+     * activation, scope). The caller's roles come from the security context, which
+     * keeps the frozen user<->security cycle unchanged.
+     */
+    private static void requireSuperAdminFor(Set<String> requestedRoles, Set<String> currentRoles) {
+        boolean touchesSuperAdmin = (requestedRoles != null && requestedRoles.contains(Role.SUPER_ADMIN))
+                || currentRoles.contains(Role.SUPER_ADMIN);
+        Authentication caller = SecurityContextHolder.getContext().getAuthentication();
+        boolean callerIsSuperAdmin = caller != null && caller.getAuthorities().stream()
+                .anyMatch(a -> ("ROLE_" + Role.SUPER_ADMIN).equals(a.getAuthority()));
+        if (touchesSuperAdmin && !callerIsSuperAdmin) {
+            throw new AccessDeniedException("Only a Super Admin can grant the Super Admin role or change a Super Admin");
+        }
     }
 
     private Set<Role> resolveRoles(Set<String> codes) {

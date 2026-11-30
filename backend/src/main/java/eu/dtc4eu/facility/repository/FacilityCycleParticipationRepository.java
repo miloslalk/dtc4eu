@@ -24,6 +24,15 @@ public interface FacilityCycleParticipationRepository extends JpaRepository<Faci
     List<FacilityCycleParticipation> findByAnnualCycleIdAndInternalFacilitatorId(Long annualCycleId,
                                                                                Long internalFacilitatorId);
 
+    /** Whether the user coordinates, in the cycle, a terna holding the facility (native: ternas belong to terna/). */
+    @Query(value = "select exists (select 1 from terna_coordinators tc"
+            + " join ternas t on t.id = tc.terna_id"
+            + " join terna_facilities tf on tf.terna_id = t.id"
+            + " where tc.coordinator_id = :userId and tf.facility_id = :facilityId and t.annual_cycle_id = :cycleId)",
+            nativeQuery = true)
+    boolean coordinatesTernaOf(@Param("userId") Long userId, @Param("facilityId") Long facilityId,
+                               @Param("cycleId") Long cycleId);
+
     /** Grants an assigned Internal Facilitator access to the facility (native: the access table belongs to user/). */
     @Modifying
     @Query(value = "insert into user_facility_access (user_id, facility_id) values (:userId, :facilityId)"
