@@ -451,6 +451,33 @@ class FacilityIT {
                 .getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
+    /**
+     * Write scope comes from the selected cycle, so a coordinator who may edit facility A
+     * there cannot aim manual EPs at another open cycle through the request body.
+     */
+    @Test
+    @Order(24)
+    void manualEpsCannotTargetAnotherOpenCycle() {
+        Number other = (Number) rest.exchange("/api/v1/cycles", HttpMethod.POST,
+                new HttpEntity<>(Map.of("code", "2037-2038"), admin()), Map.class).getBody().get("id");
+        // the open cycle in which coordFacil coordinates facility A's terna (order 11)
+        Long current = jdbc.queryForObject("select t.annual_cycle_id from ternas t"
+                + " join annual_cycles c on c.id = t.annual_cycle_id"
+                + " where t.terna_code = 'FIT-T1' and c.status = 'OPEN'", Long.class);
+        HttpHeaders coordinator = headersOf("coordFacil", "CoordF4cil!");
+        coordinator.set("X-Cycle-Id", String.valueOf(current));
+        String manual = "/api/v1/facilities/" + facilityAId + "/manual-excellence-points";
+
+        assertThat(rest.exchange(manual, HttpMethod.PUT, new HttpEntity<>(Map.of("cycleId", other,
+                "questionnaireCode", "vivacom", "labels", List.of("9.9")), coordinator), String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(jdbc.queryForObject("select count(*) from manual_excellence_points where annual_cycle_id = ?",
+                Long.class, other.longValue())).isZero();
+        assertThat(rest.exchange(manual, HttpMethod.PUT, new HttpEntity<>(Map.of("cycleId", current,
+                "questionnaireCode", "vivacom", "labels", List.of("1.2")), coordinator), List.class)
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
     /** A pseudonymous code's other community is named only to callers who can see that community. */
     @Test
     @Order(17)
