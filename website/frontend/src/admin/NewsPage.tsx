@@ -44,7 +44,7 @@ export function NewsPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900">{t('admin.nav.news')}</h1>
+        <h1 className="admin-title">{t('admin.nav.news')}</h1>
         <Button onClick={() => open('new')}>+ {t('admin.common.create')}</Button>
       </div>
 

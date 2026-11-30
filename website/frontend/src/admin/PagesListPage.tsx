@@ -36,7 +36,7 @@ export function PagesListPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900">{t('admin.nav.pages')}</h1>
+        <h1 className="admin-title">{t('admin.nav.pages')}</h1>
         <Button onClick={() => setModalOpen(true)}>+ {t('admin.common.create')}</Button>
       </div>
 
@@ -47,7 +47,7 @@ export function PagesListPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 bg-neutral-50/70 text-[11px] uppercase tracking-wider text-neutral-500">
+                <tr className="admin-thead">
                   <th className="px-4 py-2.5 font-semibold">Title</th>
                   <th className="px-4 py-2.5 font-semibold">Slug</th>
                   <th className="px-4 py-2.5 font-semibold">Status</th>
@@ -57,7 +57,7 @@ export function PagesListPage() {
               </thead>
               <tbody>
                 {(pages.data ?? []).map((page) => (
-                  <tr key={page.id} className="border-t border-neutral-100 transition-colors first:border-t-0 hover:bg-neutral-50">
+                  <tr key={page.id} className="admin-row">
                     <td className="px-4 py-2.5 font-semibold text-blue-700">
                       <Link to={`/admin/pages/${page.id}`} className="hover:underline">{page.title}</Link>
                     </td>

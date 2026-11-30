@@ -48,7 +48,7 @@ export function UsersPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900">{t('admin.nav.users')}</h1>
+        <h1 className="admin-title">{t('admin.nav.users')}</h1>
         <Button onClick={() => open('new')}>+ {t('admin.common.create')}</Button>
       </div>
 
@@ -59,7 +59,7 @@ export function UsersPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 bg-neutral-50/70 text-[11px] uppercase tracking-wider text-neutral-500">
+                <tr className="admin-thead">
                   <th className="px-4 py-2.5 font-semibold">Username</th>
                   <th className="px-4 py-2.5 font-semibold">Name</th>
                   <th className="px-4 py-2.5 font-semibold">Role</th>
@@ -69,7 +69,7 @@ export function UsersPage() {
               </thead>
               <tbody>
                 {(users.data ?? []).map((user) => (
-                  <tr key={user.id} className="border-t border-neutral-100 transition-colors first:border-t-0 hover:bg-neutral-50">
+                  <tr key={user.id} className="admin-row">
                     <td className="px-4 py-2.5 font-mono text-xs">{user.username}</td>
                     <td className="px-4 py-2.5">{user.fullName}</td>
                     <td className="px-4 py-2.5">{user.role}</td>

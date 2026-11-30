@@ -48,7 +48,7 @@ export function SettingsPage() {
   return (
     <div className="max-w-2xl">
       <div className="mb-5 flex items-center gap-3">
-        <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900">{t('admin.nav.settings')}</h1>
+        <h1 className="admin-title">{t('admin.nav.settings')}</h1>
         {message && <span className="text-xs font-semibold text-success">{message}</span>}
         <Button className="ml-auto" onClick={saveAll} loading={save.isPending}>{t('admin.common.save')}</Button>
       </div>

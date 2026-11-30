@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../lib/auth';
@@ -7,6 +7,7 @@ import { cycleLabel } from '../lib/types';
 import { changeLanguage, LANGUAGES } from '../lib/i18n';
 import type { RoleCode } from '../lib/types';
 import { Icon, type IconName } from '../components/icons';
+import { Spinner } from '../components/Spinner';
 
 interface NavItem {
   to: string;
@@ -238,7 +239,10 @@ export function AppShell() {
               {t('cycle.banner', { cycle: cycleLabel(selected), status: t(`admin.statuses.${selected.status}`) })}
             </p>
           )}
-          <Outlet />
+          {/* pages other than the dashboard are lazy chunks (App.tsx); the shell stays while one loads */}
+          <Suspense fallback={<Spinner />}>
+            <Outlet />
+          </Suspense>
         </main>
 
         {/* EU co-funding acknowledgement — must stay visible on every screen */}

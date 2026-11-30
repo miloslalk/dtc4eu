@@ -107,7 +107,7 @@ export function PageEditorPage() {
         <Link to="/admin" className="text-sm font-medium text-azure-500 hover:underline">← {t('admin.nav.pages')}</Link>
       </div>
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900">{page.data.title}</h1>
+        <h1 className="admin-title">{page.data.title}</h1>
         <StatusChip published={published} />
         {dirty && <span className="text-xs font-semibold text-warning">{t('admin.common.unsaved')}</span>}
         {message && <span className="text-xs font-semibold text-success">{message}</span>}

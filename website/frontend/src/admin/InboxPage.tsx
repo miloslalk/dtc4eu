@@ -12,7 +12,7 @@ export function InboxPage() {
 
   return (
     <div>
-      <h1 className="mb-5 text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900">{t('admin.nav.inbox')}</h1>
+      <h1 className="mb-5 admin-title">{t('admin.nav.inbox')}</h1>
       {(submissions.data ?? []).length === 0 ? (
         <EmptyState message={t('admin.common.empty')} />
       ) : (

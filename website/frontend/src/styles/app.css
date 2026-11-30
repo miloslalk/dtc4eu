@@ -226,3 +226,20 @@ body {
   .enter { animation: none; }
   .btn, .btn:hover, .btn:active, .lift:hover, .group:hover .zoom-img { transform: none; }
 }
+
+/* ------------------------------------------------------------------ */
+/* CMS admin: repeated page and table styles, kept here rather than   */
+/* in every page's class strings                                      */
+/* ------------------------------------------------------------------ */
+
+@utility admin-title {
+  @apply text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900;
+}
+
+@utility admin-thead {
+  @apply border-b border-neutral-200 bg-neutral-50/70 text-[11px] uppercase tracking-wider text-neutral-500;
+}
+
+@utility admin-row {
+  @apply border-t border-neutral-100 transition-colors first:border-t-0 hover:bg-neutral-50;
+}

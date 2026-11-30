@@ -31,7 +31,7 @@ export function MediaPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-neutral-900">{t('admin.nav.media')}</h1>
+        <h1 className="admin-title">{t('admin.nav.media')}</h1>
         <Button loading={upload.isPending} onClick={() => fileInput.current?.click()}>+ {t('admin.common.upload')}</Button>
         <input ref={fileInput} type="file" hidden multiple accept="image/*,application/pdf"
           onChange={(e) => handleUpload(e.target.files)} />
