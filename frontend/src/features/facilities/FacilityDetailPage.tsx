@@ -597,7 +597,9 @@ function ManualEpEditor({ facilityId }: { facilityId: number }) {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
   const canWrite = hasAnyRole('ADMIN', 'SUPER_ADMIN', 'COORDINATOR', 'AUDIT_COORDINATOR');
-  const { cycles } = useCycle();
+  const { cycles: allCycles, selected } = useCycle();
+  // administrators backfill any cycle; other assessors edit the selected one only
+  const cycles = hasAnyRole('ADMIN', 'SUPER_ADMIN') ? allCycles : allCycles.filter((c) => c.id === selected?.id);
   const manual = useManualEps(facilityId);
   const put = usePutManualEps(facilityId);
 

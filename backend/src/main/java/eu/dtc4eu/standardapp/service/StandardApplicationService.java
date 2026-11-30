@@ -212,16 +212,23 @@ public class StandardApplicationService {
 
     /**
      * Replaces the manual EP labels of one facility+cycle+questionnaire.
-     * Administrators may backfill historical (closed) cycles; everyone else
-     * only edits open ones, as closed cycles are read-only.
+     * Administrators may backfill any cycle, closed ones included; everyone else
+     * only edits the selected cycle, whose assignments grant their write scope,
+     * and only while it is open.
      */
     @Transactional
     public List<ManualEpDto> putManualEps(Long facilityId, Long cycleId, String questionnaireCode,
                                           List<String> labels, AppUserDetails actor) {
         facilityWritable(facilityId, actor);
         var cycle = cycleRepository.findById(cycleId).orElseThrow(() -> NotFoundException.of("Cycle", cycleId));
-        if (!cycle.isWritable() && !actor.hasRole(Role.ADMIN) && !actor.hasRole(Role.SUPER_ADMIN)) {
+        boolean admin = actor.hasRole(Role.ADMIN) || actor.hasRole(Role.SUPER_ADMIN);
+        if (!cycle.isWritable() && !admin) {
             throw new ConflictException("Cycle " + cycle.getCode() + " is " + cycle.getStatus() + " and read-only");
+        }
+        if (!admin && !cycleId.equals(cycleContext.requireId())) {
+            // the write scope checked above is the selected cycle's; it says nothing about another cycle
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Manual EPs are edited in the selected cycle only");
         }
         String code = questionnaireCode.trim().toUpperCase();
         manualEpRepository.deleteByFacilityIdAndAnnualCycleIdAndQuestionnaireCode(facilityId, cycleId, code);
