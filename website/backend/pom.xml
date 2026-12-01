@@ -33,7 +33,7 @@
     <springdoc.version>2.8.17</springdoc.version>
     <jjwt.version>0.12.6</jjwt.version>
     <awssdk.version>2.34.0</awssdk.version>
-    <owasp-sanitizer.version>20240325.1</owasp-sanitizer.version>
+    <owasp-sanitizer.version>20261110.1</owasp-sanitizer.version>
   </properties>
 
   <dependencies>
