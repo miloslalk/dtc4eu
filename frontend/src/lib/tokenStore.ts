@@ -1,4 +1,4 @@
-// Token + cycle selection storage, framework-free so the axios layer can use
+// Token + cycle selection storage, framework-free so the API client can use
 // it without importing React modules (avoids circular imports).
 
 const ACCESS_KEY = 'dtc4eu.accessToken';

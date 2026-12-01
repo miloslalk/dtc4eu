@@ -15,6 +15,7 @@ services:
       PLATFORM_DOMAIN: ${PLATFORM_DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL}
       STAGING_DOMAIN: ${STAGING_DOMAIN:-staging.localhost}
+      STAGING_ALLOWED_IPS: ${STAGING_ALLOWED_IPS:-127.0.0.1/32}
     volumes:
       - caddy_data:/data
       - caddy_config:/config

@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireAuth, RequireRole } from '../lib/auth';
 import { CycleProvider } from '../lib/cycle';
@@ -5,19 +6,30 @@ import { AppShell } from './AppShell';
 import { LoginPage } from '../features/auth/LoginPage';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
-import { UsersPage } from '../features/admin/UsersPage';
-import { CyclesPage } from '../features/admin/CyclesPage';
-import { FacilitiesPage } from '../features/facilities/FacilitiesPage';
-import { FacilityDetailPage } from '../features/facilities/FacilityDetailPage';
-import { TernasPage } from '../features/ternas/TernasPage';
-import { TernaBuilderPage } from '../features/ternas/TernaBuilderPage';
-import { AuditsPage } from '../features/audits/AuditsPage';
-import { QuestionnairesPage } from '../features/questionnaires/QuestionnairesPage';
-import { QuestionnaireDetailPage } from '../features/questionnaires/QuestionnaireDetailPage';
-import { ResponsesPage } from '../features/responses/ResponsesPage';
-import { ResponseFillPage } from '../features/responses/ResponseFillPage';
-import { RulesPage } from '../features/assignments/RulesPage';
-import { MyQuestionnairesPage } from '../features/assignments/MyQuestionnairesPage';
+
+// Sign-in, the forced password change and the landing dashboard load with the app;
+// every other page is its own chunk, fetched on first visit (AppShell's Suspense).
+const UsersPage = lazy(() => import('../features/admin/UsersPage').then((m) => ({ default: m.UsersPage })));
+const CyclesPage = lazy(() => import('../features/admin/CyclesPage').then((m) => ({ default: m.CyclesPage })));
+const FacilitiesPage = lazy(() =>
+  import('../features/facilities/FacilitiesPage').then((m) => ({ default: m.FacilitiesPage })));
+const FacilityDetailPage = lazy(() =>
+  import('../features/facilities/FacilityDetailPage').then((m) => ({ default: m.FacilityDetailPage })));
+const TernasPage = lazy(() => import('../features/ternas/TernasPage').then((m) => ({ default: m.TernasPage })));
+const TernaBuilderPage = lazy(() =>
+  import('../features/ternas/TernaBuilderPage').then((m) => ({ default: m.TernaBuilderPage })));
+const AuditsPage = lazy(() => import('../features/audits/AuditsPage').then((m) => ({ default: m.AuditsPage })));
+const QuestionnairesPage = lazy(() =>
+  import('../features/questionnaires/QuestionnairesPage').then((m) => ({ default: m.QuestionnairesPage })));
+const QuestionnaireDetailPage = lazy(() =>
+  import('../features/questionnaires/QuestionnaireDetailPage').then((m) => ({ default: m.QuestionnaireDetailPage })));
+const ResponsesPage = lazy(() =>
+  import('../features/responses/ResponsesPage').then((m) => ({ default: m.ResponsesPage })));
+const ResponseFillPage = lazy(() =>
+  import('../features/responses/ResponseFillPage').then((m) => ({ default: m.ResponseFillPage })));
+const RulesPage = lazy(() => import('../features/assignments/RulesPage').then((m) => ({ default: m.RulesPage })));
+const MyQuestionnairesPage = lazy(() =>
+  import('../features/assignments/MyQuestionnairesPage').then((m) => ({ default: m.MyQuestionnairesPage })));
 
 export function App() {
   return (

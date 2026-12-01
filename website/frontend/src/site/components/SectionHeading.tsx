@@ -1,8 +1,12 @@
-export function SectionHeading({ children }: { children: string }) {
+import type { ReactNode } from 'react';
+
+export function SectionHeading({ children, aside }: { children: string; aside?: ReactNode }) {
   return (
-    <div className="mb-6">
-      <div className="mb-3 h-1 w-12 rounded-full bg-gradient-to-r from-gold-500 to-gold-300" aria-hidden />
-      <h2 className="text-2xl font-extrabold tracking-tight text-blue-700 sm:text-3xl">{children}</h2>
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-14">
+      <h2 className="max-w-2xl text-3xl font-extrabold leading-[1.1] tracking-tight text-neutral-900 sm:text-[2.6rem]">
+        {children}
+      </h2>
+      {aside}
     </div>
   );
 }

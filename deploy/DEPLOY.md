@@ -179,6 +179,7 @@ One-time setup:
 # DNS: add an A record  staging.platform  →  <server-ip>
 cd /opt/dtc4eu
 echo 'STAGING_DOMAIN=staging.platform.dtc4.eu' >> deploy/.env
+echo 'STAGING_ALLOWED_IPS=<office-ip>/32 <vpn-range>/24' >> deploy/.env   # who may open staging
 cp deploy/staging.env.example deploy/staging.env
 nano deploy/staging.env    # NEW secrets — never reuse production's
 # production first (it creates the shared dtc4eu-edge network), then staging
@@ -196,6 +197,12 @@ audit log is emptied. Facilities, ternas, codes, Likert answers and scores are
 kept. Uploaded files are not copied. Re-run the script whenever staging should
 catch up with production. The anonymiser refuses to run on a session not
 marked as staging, so it cannot scrub production by mistake.
+
+Because every staging account shares one password, the production Caddy
+serves staging only to the addresses in `STAGING_ALLOWED_IPS`; everyone else
+gets 403, and with the variable unset staging is closed. Before a training
+session, add the participants' addresses and restart Caddy
+(`docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d web`).
 
 Deploying a change to staging before production: check out the branch in a
 second directory (e.g. `/opt/dtc4eu-staging`), copy `deploy/staging.env`

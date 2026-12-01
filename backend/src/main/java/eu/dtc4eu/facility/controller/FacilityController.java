@@ -167,7 +167,7 @@ public class FacilityController {
 
     @Operation(summary = "GAS-Set schema (Section N stripped for non-clinical readers)")
     @GetMapping("/{id}/set-analysis-grid/schema")
-    public com.fasterxml.jackson.databind.JsonNode sagSchema(@PathVariable Long id,
+    public tools.jackson.databind.JsonNode sagSchema(@PathVariable Long id,
             @AuthenticationPrincipal AppUserDetails principal) {
         return facilityService.getSagSchema(id, principal);
     }

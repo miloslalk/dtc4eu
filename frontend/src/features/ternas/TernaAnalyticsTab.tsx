@@ -49,7 +49,7 @@ export function TernaAnalyticsTab({ ternaId }: { ternaId: number }) {
         )}
       </div>
 
-      <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+      <section className="card overflow-hidden">
         <header className="border-b border-neutral-200 bg-blue-50 px-5 py-3">
           <h2 className="text-sm font-bold text-blue-700">{t('ternas.analytics.benchmarks')}</h2>
           <p className="mt-0.5 text-xs text-neutral-500">{t('ternas.analytics.benchmarksHint')}</p>
@@ -60,7 +60,7 @@ export function TernaAnalyticsTab({ ternaId }: { ternaId: number }) {
           <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-neutral-200 text-left text-xs font-semibold text-neutral-500">
+              <tr className="border-b border-neutral-200 bg-neutral-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                 <th className="px-4 py-2">{t('ternas.analytics.area')}</th>
                 <th className="px-4 py-2">{t('ternas.analytics.bestFacility')}</th>
                 <th className="px-4 py-2 text-right">{t('ternas.analytics.bestScore')}</th>
@@ -86,7 +86,7 @@ export function TernaAnalyticsTab({ ternaId }: { ternaId: number }) {
       </section>
 
       {population.data && (
-        <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+        <section className="card overflow-hidden">
           <header className="border-b border-neutral-200 bg-blue-50 px-5 py-3">
             <h2 className="text-sm font-bold text-blue-700">{t('ternas.analytics.population')}</h2>
             <p className="mt-0.5 text-xs text-neutral-500">{t('ternas.analytics.populationHint')}</p>
@@ -94,7 +94,7 @@ export function TernaAnalyticsTab({ ternaId }: { ternaId: number }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-left text-xs font-semibold text-neutral-500">
+                <tr className="border-b border-neutral-200 bg-neutral-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                   <th className="px-4 py-2">{t('ternas.analytics.facility')}</th>
                   {MEMBER_CATEGORIES.map((category) => (
                     <th key={category} colSpan={2} className="border-l border-neutral-100 px-2 py-2 text-center">

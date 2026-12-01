@@ -29,7 +29,7 @@ export function LoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-neutral-50 p-4">
       <div className="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-8 shadow-lg shadow-blue-600/5">
         <img src="/logo.png" alt="DTC4EU" className="mx-auto mb-4 size-20 object-contain" />
-        <h1 className="text-center text-xl font-extrabold text-blue-600">{t('admin.title')}</h1>
+        <h1 className="text-center text-2xl font-extrabold tracking-tight text-neutral-900">{t('admin.title')}</h1>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <FieldLabel label={t('admin.username')}>
             <TextInput autoFocus autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />

@@ -9,10 +9,10 @@ const TONE: Record<TaskStatus, Tone> = { NOT_STARTED: 'neutral', IN_PROGRESS: 'w
 export function ProgressMatrix({ rows, tasks }: { rows: FacilityProgress[]; tasks: ProgressTask[] }) {
   const { t } = useTranslation();
   return (
-    <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <div className="card overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-neutral-200 text-left text-xs font-semibold text-neutral-500">
+          <tr className="border-b border-neutral-200 bg-neutral-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
             <th className="px-3 py-2">{t('facilities.title')}</th>
             {tasks.map((task) => <th key={task} className="px-3 py-2">{t(`progress.tasks.${task}`)}</th>)}
           </tr>

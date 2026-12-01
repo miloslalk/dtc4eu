@@ -35,7 +35,7 @@ export function GalleriesPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight text-blue-600">{t('admin.nav.galleries')}</h1>
+        <h1 className="admin-title">{t('admin.nav.galleries')}</h1>
         <Button onClick={() => setCreateOpen(true)}>+ {t('admin.common.create')}</Button>
       </div>
 
@@ -44,7 +44,7 @@ export function GalleriesPage() {
       ) : (
         <div className="space-y-6">
           {(galleries.data ?? []).map((gallery) => (
-            <section key={gallery.id} className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+            <section key={gallery.id} className="card">
               <header className="flex flex-wrap items-center gap-3 border-b border-neutral-200 bg-blue-50 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <EditableName gallery={gallery} onSave={(newName) =>

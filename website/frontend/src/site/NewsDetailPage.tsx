@@ -28,21 +28,21 @@ export function NewsDetailPage() {
   const cover = mediaUrl(post.data.coverMediaId);
 
   return (
-    <article className="py-10">
+    <article className="py-16 sm:py-24">
       <Container className="max-w-3xl">
-        <Link to="/resources" className="text-sm font-semibold text-azure-500 hover:underline">
+        <Link to="/resources" className="link-draw text-sm font-semibold text-azure-500">
           ← {t('site.backToNews')}
         </Link>
-        <p className="mt-6 text-xs font-bold uppercase tracking-[3px] text-azure-500">{t('site.news')}</p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-blue-600 sm:text-4xl">{post.data.title}</h1>
+        <p className="mt-10 text-xs font-bold uppercase tracking-[0.18em] text-blue-600">{t('site.news')}</p>
+        <h1 className="mt-3 text-4xl font-extrabold leading-[1.08] tracking-tight text-neutral-900 sm:text-5xl">{post.data.title}</h1>
         {post.data.publishedAt && (
-          <time dateTime={post.data.publishedAt} className="mt-2 block text-sm text-neutral-500">
+          <time dateTime={post.data.publishedAt} className="mt-4 block text-sm text-neutral-500 tabular-nums">
             {new Date(post.data.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
           </time>
         )}
-        {cover && <img src={cover} alt="" className="mt-6 w-full rounded-2xl object-cover" />}
+        {cover && <img src={cover} alt="" className="mt-10 w-full rounded-[var(--radius-lg)] object-cover" />}
         {/* Safe: sanitized server-side */}
-        <div className="cms-prose mt-6" dangerouslySetInnerHTML={{ __html: post.data.bodyHtml }} />
+        <div className="cms-prose mt-10 text-[1.08rem]" dangerouslySetInnerHTML={{ __html: post.data.bodyHtml }} />
       </Container>
     </article>
   );

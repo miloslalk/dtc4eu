@@ -48,14 +48,14 @@ export function SettingsPage() {
   return (
     <div className="max-w-2xl">
       <div className="mb-5 flex items-center gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight text-blue-600">{t('admin.nav.settings')}</h1>
+        <h1 className="admin-title">{t('admin.nav.settings')}</h1>
         {message && <span className="text-xs font-semibold text-success">{message}</span>}
         <Button className="ml-auto" onClick={saveAll} loading={save.isPending}>{t('admin.common.save')}</Button>
       </div>
       {error && <p className="mb-4 rounded-lg bg-error-surface px-3 py-2 text-sm font-medium text-error">{error}</p>}
 
       <div className="space-y-6">
-        <section className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <section className="card space-y-4 p-5">
           <h2 className="text-sm font-bold text-blue-700">Footer</h2>
           <FieldLabel label="Tagline">
             <TextInput value={draft.footer?.tagline ?? ''} onChange={(e) => set('footer', 'tagline', e.target.value)} />
@@ -65,7 +65,7 @@ export function SettingsPage() {
           </FieldLabel>
         </section>
 
-        <section className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <section className="card space-y-4 p-5">
           <h2 className="text-sm font-bold text-blue-700">EU co-funding</h2>
           <FieldLabel label="Funding statement">
             <TextInput value={draft.eu?.fundingStatement ?? ''} onChange={(e) => set('eu', 'fundingStatement', e.target.value)} />
@@ -75,7 +75,7 @@ export function SettingsPage() {
           </FieldLabel>
         </section>
 
-        <section className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <section className="card space-y-4 p-5">
           <h2 className="text-sm font-bold text-blue-700">Platform link</h2>
           <FieldLabel label="Button label">
             <TextInput value={draft.platform?.label ?? ''} onChange={(e) => set('platform', 'label', e.target.value)} />
@@ -85,7 +85,7 @@ export function SettingsPage() {
           </FieldLabel>
         </section>
 
-        <section className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <section className="card space-y-4 p-5">
           <h2 className="text-sm font-bold text-blue-700">Contact</h2>
           <FieldLabel label="Contact email">
             <TextInput value={draft.contact?.email ?? ''} onChange={(e) => set('contact', 'email', e.target.value)} />

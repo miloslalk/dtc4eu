@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './lib/auth';
 import { App } from './app/App';
 import './lib/i18n';
+import '@fontsource-variable/manrope';
 import './styles/app.css';
 
 const queryClient = new QueryClient({

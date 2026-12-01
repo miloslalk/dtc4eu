@@ -8,6 +8,7 @@
     "tagline": "Sosyal İçerme için Demokratik Terapötik Topluluklar"
   },
   "nav": {
+    "workspace": "Çalışma alanı",
     "dashboard": "Gösterge paneli",
     "facilities": "Tesisler",
     "ternas": "Ternalar",
@@ -66,7 +67,12 @@
     "notFound": "Sayfa bulunamadı",
     "required": "Lütfen zorunlu alanları doldurun",
     "add": "Ekle",
-    "open": "Aç"
+    "open": "Aç",
+    "openMenu": "Menüyü aç",
+    "closeMenu": "Menüyü kapat",
+    "language": "Dil",
+    "errorNetwork": "Sunucuya ulaşılamıyor",
+    "errorGeneric": "Bir şeyler ters gitti"
   },
   "dashboard": {
     "welcome": "Hoş geldiniz, {{name}}",

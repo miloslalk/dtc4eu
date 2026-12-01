@@ -5,10 +5,10 @@ import eu.dtc4eu.website.contact.dto.ContactDtos;
 import eu.dtc4eu.website.contact.entity.ContactSubmission;
 import eu.dtc4eu.website.contact.repository.ContactSubmissionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -30,11 +30,11 @@ public class ContactService {
         contactSubmissionRepository.save(submission);
     }
 
+    /** One page of the inbox, newest first. */
     @Transactional(readOnly = true)
-    public List<ContactDtos.SubmissionDto> list() {
-        return contactSubmissionRepository.findAllByOrderByIdDesc().stream()
-                .map(ContactDtos.SubmissionDto::of)
-                .toList();
+    public Page<ContactDtos.SubmissionDto> list(int page, int size) {
+        return contactSubmissionRepository.findAllByOrderByIdDesc(PageRequest.of(page, size))
+                .map(ContactDtos.SubmissionDto::of);
     }
 
     @Transactional(readOnly = true)

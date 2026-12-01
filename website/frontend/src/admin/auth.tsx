@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import axios from 'axios';
 import { tokenStore } from '../lib/api';
+import { createClient } from '../lib/http';
 import { useMe, type Me } from './adminApi';
 
 interface AuthContextValue {
@@ -12,12 +12,16 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/** Sign-in skips adminApi: a wrong password must not trigger its token refresh. */
+const authApi = createClient({ baseURL: '/api/admin/auth' });
+
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [hasToken, setHasToken] = useState(() => tokenStore.access !== null);
   const me = useMe(hasToken);
 
   const login = useCallback(async (username: string, password: string) => {
-    const { data } = await axios.post('/api/admin/auth/login', { username, password });
+    const { data } = await authApi.post<{ accessToken: string; refreshToken: string }>(
+      '/login', { username, password });
     tokenStore.set(data.accessToken, data.refreshToken);
     setHasToken(true);
     await me.refetch();

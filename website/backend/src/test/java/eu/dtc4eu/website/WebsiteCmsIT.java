@@ -7,7 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -16,7 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -31,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * role gating for user management.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate
 @ActiveProfiles("test")
 @Testcontainers(disabledWithoutDocker = true)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -38,7 +40,7 @@ class WebsiteCmsIT {
 
     @Container
     @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16");
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16");
 
     @Autowired
     private TestRestTemplate rest;
@@ -201,7 +203,14 @@ class WebsiteCmsIT {
         ResponseEntity<List> inbox = rest.exchange("/api/admin/contact-submissions", HttpMethod.GET,
                 new HttpEntity<>(admin), List.class);
         assertThat(inbox.getBody()).hasSize(1);
+        assertThat(inbox.getHeaders().getFirst("X-Total-Count")).isEqualTo("1");
         Map<String, Object> submission = (Map<String, Object>) inbox.getBody().get(0);
+
+        // paged: a page past the end is empty but still reports the total
+        ResponseEntity<List> beyond = rest.exchange("/api/admin/contact-submissions?page=1&size=1",
+                HttpMethod.GET, new HttpEntity<>(admin), List.class);
+        assertThat(beyond.getBody()).isEmpty();
+        assertThat(beyond.getHeaders().getFirst("X-Total-Count")).isEqualTo("1");
         assertThat(submission).containsEntry("name", "Visitor").containsEntry("read", false);
 
         rest.exchange("/api/admin/contact-submissions/" + submission.get("id") + "/read", HttpMethod.POST,
@@ -209,6 +218,14 @@ class WebsiteCmsIT {
         ResponseEntity<Map> unread = rest.exchange("/api/admin/contact-submissions/unread-count", HttpMethod.GET,
                 new HttpEntity<>(admin), Map.class);
         assertThat(unread.getBody()).containsEntry("unread", 0);
+
+        // one address gets 5 messages an hour (honeypot hits count); then 429
+        ResponseEntity<Map> limited = null;
+        for (int i = 0; i < 5; i++) {
+            limited = rest.postForEntity("/api/public/contact",
+                    Map.of("name", "Flood", "email", "flood@example.eu", "message", "again " + i), Map.class);
+        }
+        assertThat(limited.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
     }
 
     @Test

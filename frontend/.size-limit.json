@@ -1,3 +1,4 @@
 [
-  { "name": "platform JS (gzip)", "path": "dist/assets/*.js", "gzip": true }
+  { "name": "platform JS (gzip)", "path": "dist/assets/index-*.js", "gzip": true },
+  { "name": "platform pages JS (gzip)", "path": ["dist/assets/*.js", "!dist/assets/index-*.js"], "gzip": true }
 ]

@@ -37,7 +37,7 @@ export function LikertScale({ min, max, value, onChange, disabled, anchors }: {
         const anchor = anchors?.[step];
         const notScored = unscored.includes(step);
         return (
-          <div key={step} className={`flex w-12 flex-col items-center gap-0.5 ${
+          <div key={step} className={`flex w-14 flex-col items-center gap-0.5 ${
             step === unscored[0] ? 'ml-3 border-l border-neutral-200 pl-3' : ''}`}>
             <button
               type="button"
@@ -47,11 +47,11 @@ export function LikertScale({ min, max, value, onChange, disabled, anchors }: {
               title={notScored ? `${anchor} (${t('common.notScored')})` : anchor}
               disabled={disabled}
               onClick={() => onChange(step)}
-              className={`size-9 rounded-lg border text-sm font-bold transition-colors
+              className={`size-10 rounded-[10px] border text-sm font-bold transition-all duration-150
                 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500
                 disabled:cursor-not-allowed disabled:opacity-60 ${
                   selected
-                    ? 'border-blue-600 bg-blue-600 text-white'
+                    ? 'border-blue-600 bg-blue-600 text-white shadow-lift'
                     : 'border-neutral-300 bg-white text-neutral-700 hover:border-blue-400 hover:bg-blue-50'
                 } ${notScored && !selected ? 'border-dashed' : ''}`}
             >

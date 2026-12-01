@@ -273,7 +273,7 @@ public class QuestionnaireService {
 
     /** The per-form profile-header definition (v0.2 register §2.4); 404 when the form has none. */
     @Transactional(readOnly = true)
-    public com.fasterxml.jackson.databind.JsonNode getProfileSchema(Long questionnaireId, Long formId) {
+    public tools.jackson.databind.JsonNode getProfileSchema(Long questionnaireId, Long formId) {
         Questionnaire questionnaire = find(questionnaireId);
         QuestionnaireForm form = formRepository.findById(formId)
                 .filter(f -> Objects.equals(f.getQuestionnaireId(), questionnaireId))
@@ -283,7 +283,7 @@ public class QuestionnaireService {
     }
 
     /** Empty GAS-Set definition (field labels only, no data) for the Questionnaires-page preview. */
-    public com.fasterxml.jackson.databind.JsonNode getGasSetSchema() {
+    public tools.jackson.databind.JsonNode getGasSetSchema() {
         return profileSchemaService.find("gasset", "GAS_SET")
                 .orElseThrow(() -> new NotFoundException("GAS-Set schema not available"));
     }

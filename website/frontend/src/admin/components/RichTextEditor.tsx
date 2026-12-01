@@ -1,5 +1,18 @@
 import { useEditor, EditorContent } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
+import Blockquote from '@tiptap/extension-blockquote';
+import Bold from '@tiptap/extension-bold';
+import BulletList from '@tiptap/extension-bullet-list';
+import Code from '@tiptap/extension-code';
+import Document from '@tiptap/extension-document';
+import HardBreak from '@tiptap/extension-hard-break';
+import Heading from '@tiptap/extension-heading';
+import History from '@tiptap/extension-history';
+import Italic from '@tiptap/extension-italic';
+import ListItem from '@tiptap/extension-list-item';
+import OrderedList from '@tiptap/extension-ordered-list';
+import Paragraph from '@tiptap/extension-paragraph';
+import Strike from '@tiptap/extension-strike';
+import Text from '@tiptap/extension-text';
 import Link from '@tiptap/extension-link';
 import { useEffect } from 'react';
 
@@ -10,7 +23,10 @@ import { useEffect } from 'react';
 export function RichTextEditor({ value, onChange }: { value: string; onChange: (html: string) => void }) {
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ heading: { levels: [2, 3] } }),
+      // StarterKit minus what the server sanitizer strips (code blocks, rules) and the drag cursors
+      Document, Paragraph, Text, HardBreak, History,
+      Bold, Italic, Strike, Code, Blockquote, BulletList, OrderedList, ListItem,
+      Heading.configure({ levels: [2, 3] }),
       Link.configure({ openOnClick: false }),
     ],
     content: value,

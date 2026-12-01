@@ -78,7 +78,7 @@ export function FacilityScoresTab({ facilityId }: { facilityId: number }) {
 
       {hasData && (
         <>
-          <section className="flex flex-wrap items-center gap-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+          <section className="card flex flex-wrap items-center gap-4 p-5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{t('scoring.overall')}</p>
               <p className="font-mono text-3xl font-bold text-blue-700">{scores.overallScore ?? '—'}</p>
@@ -127,14 +127,14 @@ function ScoreGrid<T extends AreaScoreRow | ItemScoreRow>({ title, rows, firstCo
 }) {
   const { t } = useTranslation();
   return (
-    <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <section className="card overflow-hidden">
       <header className="border-b border-neutral-200 bg-blue-50 px-5 py-3">
         <h2 className="text-sm font-bold text-blue-700">{title}</h2>
       </header>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-neutral-200 text-left text-xs font-semibold text-neutral-500">
+            <tr className="border-b border-neutral-200 bg-neutral-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
               <th className="px-4 py-2">{firstColumn.header}</th>
               {NUMERIC_COLUMNS.map((key) => (
                 <th key={key} className="px-2 py-2 text-right">{t(`scoring.${COLUMN_KEYS[key]}`)}</th>
@@ -167,7 +167,7 @@ function ScoreGrid<T extends AreaScoreRow | ItemScoreRow>({ title, rows, firstCo
 
 function PointList({ title, points, tone }: { title: string; points: string[]; tone: 'success' | 'error' }) {
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+    <section className="card p-4">
       <h3 className={`mb-2 text-xs font-bold uppercase tracking-wide ${
         tone === 'success' ? 'text-success' : 'text-error'
       }`}>
@@ -218,7 +218,7 @@ function SummaryCard({ summary }: { summary: SummaryTable }) {
     { key: 'epBench', values: summary.epBench },
   ];
   return (
-    <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <section className="card overflow-hidden">
       <header className="border-b border-neutral-200 bg-blue-50 px-5 py-3">
         <h2 className="text-sm font-bold text-blue-700">{t('scoring.summary.title')}</h2>
         <p className="mt-0.5 text-xs text-neutral-500">{t('scoring.summary.hint')}</p>

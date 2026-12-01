@@ -27,7 +27,7 @@ export function ProfileForm({ schema, value, onChange, readOnly }: {
   return (
     <div className="space-y-6">
       {schema.sections.map((section) => (
-        <section key={section.key} className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+        <section key={section.key} className="card overflow-hidden">
           <header className="border-b border-neutral-200 bg-blue-50 px-5 py-3">
             <h2 className="text-sm font-bold text-blue-700">{section.label}</h2>
           </header>

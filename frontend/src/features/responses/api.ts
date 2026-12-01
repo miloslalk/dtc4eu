@@ -195,7 +195,6 @@ export function useImportResponses() {
       body.append('file', file);
       return (await api.post<ImportReport>('/responses/import', body, {
         params: { ...target, commit },
-        headers: { 'Content-Type': 'multipart/form-data' },
       })).data;
     },
     onSuccess: (report) => {

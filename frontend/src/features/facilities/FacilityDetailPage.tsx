@@ -150,7 +150,7 @@ function OverviewTab({ facility }: { facility: Facility }) {
   };
 
   return (
-    <div className="max-w-xl space-y-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+    <div className="card max-w-xl space-y-4 p-5">
       <div className="grid gap-3 sm:grid-cols-2">
         <SelectField label={t('facilities.type')} value={form.facilityType} disabled={!canEdit}
           onChange={(e) =>
@@ -204,8 +204,7 @@ function FacilitatorCard({ facilityId, onEdit }: { facilityId: number; onEdit: (
   const { selected } = useCycle();
   const { data: participation } = useParticipation(facilityId);
   return (
-    <div className="flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200
-      bg-white px-5 py-3 shadow-sm">
+    <div className="card flex max-w-xl flex-wrap items-center justify-between gap-3 px-5 py-3">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
           {t('facilities.internalFacilitator')}{selected && ` · ${cycleLabel(selected)}`}
@@ -275,7 +274,7 @@ function ParticipationTab({ facilityId, onOpenTab }: { facilityId: number; onOpe
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="max-w-xl space-y-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+      <div className="card max-w-xl space-y-4 p-5">
         <SelectField label={t('facilities.activity')} value={activity} disabled={!canWrite}
           onChange={(e) => setActivity(e.target.value as Activity)}>
           {ACTIVITIES.map((a) => (
@@ -413,7 +412,7 @@ function DocumentsSection({ facilityId }: { facilityId: number }) {
   };
 
   return (
-    <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <section className="card overflow-hidden">
       <header className="flex items-center justify-between border-b border-neutral-200 bg-blue-50 px-5 py-3">
         <h2 className="text-sm font-bold text-blue-700">{t('facilities.documents.title')}</h2>
         {canWrite && (
@@ -425,7 +424,7 @@ function DocumentsSection({ facilityId }: { facilityId: number }) {
       <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-neutral-200 text-left text-xs font-semibold text-neutral-500">
+          <tr className="border-b border-neutral-200 bg-neutral-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
             <th className="px-4 py-2">{t('facilities.documents.type')}</th>
             <th className="px-4 py-2">{t('facilities.documents.code')}</th>
             <th className="px-4 py-2">{t('facilities.documents.serviceName')}</th>
@@ -667,7 +666,7 @@ function HistorySection({ facilityId }: { facilityId: number }) {
     facilityCycleLabel(cycle.cycleCode, cycle.sequenceNumber);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <section className="card overflow-hidden">
       <header className="border-b border-neutral-200 bg-blue-50 px-5 py-3">
         <h2 className="text-sm font-bold text-blue-700">{t('facilities.history.title')}</h2>
         <p className="mt-0.5 text-xs text-neutral-600">
@@ -680,7 +679,7 @@ function HistorySection({ facilityId }: { facilityId: number }) {
         <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-neutral-200 text-left text-xs font-semibold text-neutral-500">
+            <tr className="border-b border-neutral-200 bg-neutral-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
               <th className="px-4 py-2">{t('facilities.history.cycle')}</th>
               <th className="px-4 py-2">{t('facilities.history.activity')}</th>
               <th className="px-4 py-2">{t('facilities.history.excellencePoints')}</th>
@@ -753,7 +752,7 @@ function MembersTab({ facilityId }: { facilityId: number }) {
   return (
     <div className="max-w-2xl space-y-4">
       {canWrite && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 bg-white p-3 shadow-sm">
+        <div className="card flex flex-wrap items-center gap-2 p-3">
           <input className={filterInputClass} placeholder={t('facilities.memberCode')} value={code}
             onChange={(e) => setCode(e.target.value)} />
           <select className={filterInputClass} value={category}
@@ -768,19 +767,19 @@ function MembersTab({ facilityId }: { facilityId: number }) {
       )}
 
       {members && members.length > 0 ? (
-        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+        <div className="card overflow-hidden">
           <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="bg-blue-600 text-white">
-                <th className="px-4 py-3 font-semibold">{t('facilities.memberCode')}</th>
-                <th className="px-4 py-3 font-semibold">{t('facilities.category')}</th>
+              <tr className="border-b border-neutral-200 bg-neutral-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                <th className="px-4 py-2.5">{t('facilities.memberCode')}</th>
+                <th className="px-4 py-2.5">{t('facilities.category')}</th>
                 {canWrite && <th className="w-24 px-4 py-3" />}
               </tr>
             </thead>
             <tbody>
-              {members.map((member, i) => (
-                <tr key={member.id} className={`border-t border-neutral-200 ${i % 2 === 1 ? 'bg-blue-50/60' : ''}`}>
+              {members.map((member) => (
+                <tr key={member.id} className="border-t border-neutral-100 transition-colors hover:bg-neutral-50">
                   <td className="px-4 py-2.5 font-mono text-neutral-800">{member.memberCode}</td>
                   <td className="px-4 py-2.5">
                     <StatusTag tone="info">{t(`facilities.categories.${member.category}`)}</StatusTag>
@@ -861,7 +860,7 @@ function SagTab({ facilityId }: { facilityId: number }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-sm">
+      <div className="card flex flex-wrap items-center gap-3 px-4 py-3">
         <p className="min-w-0 flex-1 text-xs text-neutral-500">{t('facilities.gasset.intro')}</p>
         <span className="text-xs text-neutral-500">
           {saveState === 'saving' && t('common.saving')}
@@ -890,7 +889,7 @@ function SagTab({ facilityId }: { facilityId: number }) {
       </div>
 
       {legacy.length > 0 && (
-        <details className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm shadow-sm">
+        <details className="card px-4 py-3 text-sm">
           <summary className="cursor-pointer font-semibold text-neutral-600">
             {t('facilities.gasset.legacy', { count: legacy.length })}
           </summary>
@@ -986,7 +985,7 @@ function QcncTab({ facilityId }: { facilityId: number }) {
       <div className="grid gap-3 sm:grid-cols-2">
         {([['strength', board.data.strengthStandardIds], ['weakness', board.data.weaknessStandardIds]] as const)
           .map(([tone, ids]) => (
-            <section key={tone} className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+            <section key={tone} className="card p-4">
               <h3 className={`mb-2 text-xs font-bold uppercase tracking-wide ${
                 tone === 'strength' ? 'text-success' : 'text-error'
               }`}>
@@ -1010,7 +1009,7 @@ function QcncTab({ facilityId }: { facilityId: number }) {
       </div>
 
       {/* spec §6.5 meta-areas — feed the Summary Table's qualitative areas */}
-      <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+      <section className="card overflow-hidden">
         <header className="border-b border-neutral-200 bg-blue-50 px-5 py-3">
           <h3 className="text-sm font-bold text-blue-700">{t('facilities.qcncBoard.metaAreas.title')}</h3>
           <p className="mt-0.5 text-xs text-neutral-500">{t('facilities.qcncBoard.metaAreas.hint')}</p>
@@ -1018,7 +1017,7 @@ function QcncTab({ facilityId }: { facilityId: number }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
+              <tr className="border-b border-neutral-200 bg-neutral-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                 <th className="px-4 py-2">{t('facilities.qcncBoard.metaAreas.metaArea')}</th>
                 <th className="px-4 py-2">{t('facilities.qcncBoard.metaAreas.dtcroAreas')}</th>
                 {QCNC_ADMINISTRATIONS.map((type) => (
@@ -1055,7 +1054,7 @@ function QcncTab({ facilityId }: { facilityId: number }) {
       {message && <p className="text-sm font-medium text-neutral-600">{message}</p>}
 
       {clusters.map((cluster) => (
-        <section key={cluster} className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+        <section key={cluster} className="card overflow-hidden">
           <header className="border-b border-neutral-200 bg-blue-50 px-5 py-3">
             <h2 className="text-sm font-bold text-blue-700">
               <span className="mr-2 font-mono text-xs">{cluster}</span>
@@ -1065,7 +1064,7 @@ function QcncTab({ facilityId }: { facilityId: number }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-left text-xs font-semibold text-neutral-500">
+                <tr className="border-b border-neutral-200 bg-neutral-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                   <th className="px-4 py-2">{t('facilities.qcncBoard.standard')}</th>
                   {QCNC_ADMINISTRATIONS.map((type) => (
                     <th key={type} className="min-w-32 px-3 py-2 text-center">

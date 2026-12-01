@@ -53,12 +53,13 @@ the new value here in the same change.
 
 | Metric | Today | Direction | Source |
 |--------|-------|-----------|--------|
-| Backend line coverage | 86.4% | must not fall | `backend/target/site/jacoco/jacoco.xml` |
+| Backend line coverage | 86.43% | must not fall | `backend/target/site/jacoco/jacoco.xml` |
 | Backend branch coverage | 71.02% | must not fall | same |
-| Bundle: platform JS (gzip) | 163556 bytes | must not grow | `frontend/.size-limit.json` |
-| Bundle: public site JS (gzip) | 137238 bytes | must not grow | `website/frontend/.size-limit.json` |
-| Bundle: CMS admin JS (gzip) | 118183 bytes | must not grow | `website/frontend/.size-limit.json` |
-| Known high/critical dependency advisories | 86 | must not grow | `osv-scanner.toml` (E3) |
+| Bundle: platform JS (gzip) | 136982 bytes | must not grow | `frontend/.size-limit.json` (initial chunk `index-*.js`: what sign-in downloads) |
+| Bundle: platform pages JS (gzip) | 53060 bytes | must not grow | same (every lazy page chunk, summed) |
+| Bundle: public site JS (gzip) | 126445 bytes | must not grow | `website/frontend/.size-limit.json` |
+| Bundle: CMS admin JS (gzip) | 112515 bytes | must not grow | `website/frontend/.size-limit.json` |
+| Known high/critical dependency advisories | 0 | must not grow | `osv-scanner.toml` (E3) |
 
 ## Exceptions
 
@@ -70,3 +71,4 @@ the new value here in the same change.
 | E4 | Security: code | `backend/…/V2__seed_roles.sql`, `website/backend/…/V2__seed_placeholder_content.sql` | bcrypt hashes of the documented dev admin passwords; Flyway checksums forbid editing applied migrations. Mitigation: first-boot password change (DEPLOY.md §4) — re-verify on production before expiry | @miloslalk | 2027-02-14 |
 | E5 | Architecture | `archunit_store` (2 service→controller, 10 domain cycles) | Frozen at adoption. Quick win: move `UserAdminController.CoordinatorOption` to `user/dto` | @miloslalk | 2027-02-14 |
 | E6 | Secrets | `.gitleaks.toml` allowlist | Profile-schema field keys (`"key": "a6_…"`) match generic-api-key; allowlist targets only that match shape | @miloslalk | 2027-11-16 |
+| E7 | Floor: frozen baseline | `backend/src/test/resources/archunit_store/d728713f-…` (3 lines) | Spring Boot 4 / Jackson 3 moved `JsonNode` from `com.fasterxml.jackson.databind` to `tools.jackson.databind`; three stored lines name `ProfileValidationService.validate(…, JsonNode, …)`, so the store was edited for the rename only — same edges, still 7 domain cycles, ArchUnit passes. One-off (2026-12-01, no `.constraintsignore` entry): approved by the owner | @miloslalk | 2027-02-14 |

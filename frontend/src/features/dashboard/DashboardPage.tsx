@@ -4,6 +4,7 @@ import { useCycle } from '../../lib/cycle';
 import { PageHeader } from '../../components/PageHeader';
 import { StatusTag } from '../../components/StatusTag';
 import { Spinner } from '../../components/Spinner';
+import { StatCard } from '../../components/Card';
 import { cycleLabel } from '../../lib/types';
 import { useMyProgress, type ProgressTask } from '../progress/api';
 import { ProgressMatrix } from '../progress/ProgressMatrix';
@@ -31,37 +32,33 @@ export function DashboardPage() {
   return (
     <div>
       <PageHeader title={t('dashboard.welcome', { name: user?.fullName })} subtitle={t('dashboard.intro')} />
-      <div className="grid max-w-2xl gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
-          <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
-            {t('dashboard.currentCycle')}
-          </div>
-          <div className="mt-2 flex items-center gap-2">
-            <span className="text-lg font-bold text-blue-600">{selected ? cycleLabel(selected) : '—'}</span>
+      <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
+        <StatCard label={t('dashboard.currentCycle')} accent>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-2xl font-extrabold tracking-tight text-neutral-900 tabular-nums">
+              {selected ? cycleLabel(selected) : '—'}
+            </span>
             {selected && (
               <StatusTag tone={selected.status === 'OPEN' ? 'success' : 'neutral'}>
                 {t(`admin.statuses.${selected.status}`)}
               </StatusTag>
             )}
           </div>
-        </div>
-        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
-          <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
-            {t('dashboard.yourRoles')}
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+        </StatCard>
+        <StatCard label={t('dashboard.yourRoles')}>
+          <div className="flex flex-wrap gap-1.5">
             {user?.roles.map((role) => (
-              <StatusTag key={role} tone="gold">
+              <StatusTag key={role} tone="info">
                 {t(`admin.roleNames.${role}`)}
               </StatusTag>
             ))}
           </div>
-        </div>
+        </StatCard>
       </div>
 
       {showTasks && selected && (
-        <section className="mt-8">
-          <h2 className="mb-1 text-sm font-bold uppercase tracking-wide text-blue-600">
+        <section className="mt-10">
+          <h2 className="mb-1 text-base font-bold tracking-tight text-neutral-900">
             {overview ? t('progress.overviewTitle', { cycle: cycleLabel(selected) })
               : t('progress.todoTitle', { cycle: cycleLabel(selected) })}
           </h2>

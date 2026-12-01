@@ -334,7 +334,7 @@ function RuleTester() {
   }, [values]);
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <section className="card">
       <header className="border-b border-neutral-200 bg-blue-50 px-5 py-3">
         <h2 className="text-sm font-bold text-blue-700">{t('rules.testTitle')}</h2>
         <p className="mt-0.5 text-xs text-neutral-500">{t('rules.testHint')}</p>

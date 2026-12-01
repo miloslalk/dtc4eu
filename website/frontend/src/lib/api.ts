@@ -1,7 +1,7 @@
-import axios from 'axios';
+import { createClient, isHttpError } from './http';
 
 /** Anonymous client for /api/public. */
-export const publicApi = axios.create({ baseURL: '/api/public' });
+export const publicApi = createClient({ baseURL: '/api/public' });
 
 /* ----------------------- admin client with JWT ----------------------- */
 
@@ -25,41 +25,45 @@ export const tokenStore = {
   },
 };
 
-export const adminApi = axios.create({ baseURL: '/api/admin' });
-
-adminApi.interceptors.request.use((config) => {
-  const token = tokenStore.access;
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
 let refreshing: Promise<void> | null = null;
 
-adminApi.interceptors.response.use(undefined, async (error) => {
-  const original = error.config;
-  if (error.response?.status === 401 && tokenStore.refresh && !original._retried) {
-    original._retried = true;
-    refreshing ??= axios
-      .post('/api/admin/auth/refresh', { refreshToken: tokenStore.refresh })
-      .then(({ data }) => tokenStore.set(data.accessToken, data.refreshToken))
-      .catch(() => {
-        tokenStore.clear();
-        throw error;
-      })
-      .finally(() => {
-        refreshing = null;
-      });
-    await refreshing;
-    return adminApi(original);
+async function refreshTokens(): Promise<void> {
+  // plain fetch: must not run through the admin client's own 401 handling
+  const response = await fetch('/api/admin/auth/refresh', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken: tokenStore.refresh }),
+  });
+  if (!response.ok) {
+    throw new Error(`Refresh failed with status ${response.status}`);
   }
-  throw error;
+  const data = await response.json() as { accessToken: string; refreshToken: string };
+  tokenStore.set(data.accessToken, data.refreshToken);
+}
+
+export const adminApi = createClient({
+  baseURL: '/api/admin',
+  headers: () => ({ Authorization: tokenStore.access ? `Bearer ${tokenStore.access}` : undefined }),
+  onUnauthorized: async () => {
+    if (!tokenStore.refresh) {
+      return false;
+    }
+    refreshing ??= refreshTokens().finally(() => {
+      refreshing = null;
+    });
+    try {
+      await refreshing;
+      return true;
+    } catch {
+      tokenStore.clear();
+      return false;
+    }
+  },
 });
 
 export function apiErrorMessage(error: unknown): string {
-  if (axios.isAxiosError(error)) {
-    const data = error.response?.data as { message?: string; details?: { field: string; message: string }[] };
+  if (isHttpError<{ message?: string; details?: { field: string; message: string }[] }>(error)) {
+    const data = error.data;
     if (data?.details?.length) {
       return data.details.map((d) => `${d.field}: ${d.message}`).join('; ');
     }

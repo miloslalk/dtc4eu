@@ -4,7 +4,8 @@ import eu.dtc4eu.security.dto.AuthDtos.TokenResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -12,7 +13,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -25,13 +26,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Postgres 16, and POST /auth/login issues a token for the seeded super-admin.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate
 @ActiveProfiles("test")
 @Testcontainers(disabledWithoutDocker = true)
 class AuthFlowIT {
 
     @Container
     @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16");
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16");
 
     @Autowired
     private TestRestTemplate rest;
@@ -103,6 +105,34 @@ class AuthFlowIT {
                 Map.of("refreshToken", tokens.accessToken()), Map.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void languageIsSavedOnTheAccountAndReturnedAtNextLogin() {
+        TokenResponse tokens = rest.postForEntity("/api/v1/auth/login",
+                Map.of("username", "admin", "password", "Dtc4eu!Admin2026"), TokenResponse.class).getBody();
+        assertThat(tokens).isNotNull();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(tokens.accessToken());
+
+        ResponseEntity<Void> saved = rest.exchange("/api/v1/auth/me/language", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("language", "sr-Latn"), headers), Void.class);
+        assertThat(saved.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+        TokenResponse again = rest.postForEntity("/api/v1/auth/login",
+                Map.of("username", "admin", "password", "Dtc4eu!Admin2026"), TokenResponse.class).getBody();
+        assertThat(again.user().preferredLang()).isEqualTo("sr-Latn");
+
+        ResponseEntity<Map> unknown = rest.exchange("/api/v1/auth/me/language", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("language", "xx"), headers), Map.class);
+        assertThat(unknown.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+        ResponseEntity<Map> anonymous = rest.exchange("/api/v1/auth/me/language", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("language", "it")), Map.class);
+        assertThat(anonymous.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+
+        rest.exchange("/api/v1/auth/me/language", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("language", "en"), headers), Void.class);
     }
 
     @Test

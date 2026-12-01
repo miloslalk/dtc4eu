@@ -211,7 +211,7 @@ export function ResponseFillPage() {
       )}
 
       {!submitted && step === 'items' && (
-        <div className="mb-5 rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-sm">
+        <div className="card mb-5 px-4 py-3">
           <div className="mb-1.5 flex items-center justify-between text-sm">
             <span className="font-semibold text-neutral-700">
               {t('responses.answered', { answered: progress.answered, total: progress.total })}
@@ -222,7 +222,7 @@ export function ResponseFillPage() {
               {saveState === 'error' && <span className="text-error">{error}</span>}
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-neutral-200">
+          <div className="h-1.5 overflow-hidden rounded-full bg-neutral-200/80">
             <div
               className="h-full rounded-full bg-blue-600 transition-all"
               style={{ width: `${progress.total === 0 ? 0 : (progress.answered / progress.total) * 100}%` }}
@@ -282,8 +282,8 @@ function StepTab({ active, onClick, children }: {
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-        active ? 'bg-blue-600 text-white' : 'bg-white text-neutral-600 border border-neutral-200 hover:bg-blue-50'
+      className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+        active ? 'bg-neutral-900 text-white shadow-lift' : 'bg-white text-neutral-600 ring-1 ring-neutral-200 hover:bg-neutral-50'
       }`}
     >
       {children}
@@ -295,8 +295,8 @@ function StepTab({ active, onClick, children }: {
 function ScoresPanel({ scores, scaleMax }: { scores: AreaScore[]; scaleMax: number }) {
   const { t } = useTranslation();
   return (
-    <section className="mb-6 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
-      <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-blue-600">{t('responses.scores')}</h2>
+    <section className="card mb-6 p-5">
+      <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">{t('responses.scores')}</h2>
       <ul className="space-y-2.5">
         {scores.map((score) => {
           const mean = Number(score.meanValue);

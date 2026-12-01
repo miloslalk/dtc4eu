@@ -1,9 +1,11 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { Container } from '../components/Container';
+import { Kicker } from '../components/Kicker';
 import { MediaImg } from '../components/MediaImg';
-import { Reveal } from '../components/Reveal';
 import { num, safeHref, str } from './helpers';
 
+/** First screen: the headline alone, entering once on load. */
 export function Hero({ payload }: { payload: Record<string, unknown> }) {
   const kicker = str(payload, 'kicker');
   const subheading = str(payload, 'subheading');
@@ -11,59 +13,49 @@ export function Hero({ payload }: { payload: Record<string, unknown> }) {
   const ctaHref = safeHref(str(payload, 'ctaHref'));
   const imageMediaId = num(payload, 'imageMediaId');
   const hasImage = imageMediaId !== null;
+  const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
 
   return (
-    <section className="relative overflow-hidden border-b border-neutral-200">
-      {/* layered backdrop: dotted grid + drifting brand-colour blobs */}
-      <div aria-hidden className="bg-dots absolute inset-0 opacity-40" />
-      <div aria-hidden className="animate-float-slow absolute -top-24 right-[-10%] size-[26rem] rounded-full bg-azure-200/50 blur-3xl" />
-      <div aria-hidden className="animate-float-slower absolute -bottom-32 left-[-8%] size-[22rem] rounded-full bg-gold-200/60 blur-3xl" />
-      <div aria-hidden className="absolute left-1/3 top-0 size-72 rounded-full bg-blue-200/40 blur-3xl" />
+    <section className="relative -mt-[4.5rem] flex min-h-[78svh] items-center overflow-hidden pt-[4.5rem] lg:min-h-[100svh]">
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_85%_10%,var(--blue-100),transparent_65%)]" />
+      <div aria-hidden className="hero-grid absolute inset-0" />
 
-      <Container className={`relative grid items-center gap-10 py-16 sm:py-24 ${hasImage ? 'lg:grid-cols-[1.15fr_1fr]' : ''}`}>
-        <div className={hasImage ? '' : 'mx-auto max-w-3xl text-center'}>
-          <Reveal>
-            {kicker && (
-              <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-gold-300 bg-white/80 px-4 py-1.5 text-xs font-bold uppercase tracking-[2px] text-blue-700 shadow-sm backdrop-blur">
-                <span aria-hidden className="size-1.5 rounded-full bg-gold-500" />
-                {kicker}
-              </span>
-            )}
-          </Reveal>
-          <Reveal delay={90}>
-            <h1 className="text-gradient text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              {str(payload, 'heading')}
-            </h1>
-          </Reveal>
+      <Container className="relative grid items-center gap-12 py-20 lg:grid-cols-[1.25fr_1fr]">
+        <div>
+          {kicker && <div className="enter"><Kicker>{kicker}</Kicker></div>}
+          <h1 className="enter max-w-4xl text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-blue-900 sm:text-6xl lg:text-7xl"
+            style={delay(80)}>
+            {str(payload, 'heading')}
+          </h1>
           {subheading && (
-            <Reveal delay={180}>
-              <p className={`mt-6 text-lg leading-relaxed text-neutral-700 sm:text-xl ${hasImage ? 'max-w-2xl' : 'mx-auto max-w-2xl'}`}>
-                {subheading}
-              </p>
-            </Reveal>
+            <p className="enter mt-7 max-w-2xl text-lg leading-relaxed text-neutral-600 sm:text-xl"
+              style={delay(160)}>
+              {subheading}
+            </p>
           )}
           {ctaLabel && ctaHref && (
-            <Reveal delay={270}>
-              <Link
-                to={ctaHref}
-                className="group mt-9 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-azure-600 px-7 py-3.5 text-sm font-bold text-white
-                  shadow-lg shadow-blue-600/25 transition-all hover:shadow-xl hover:shadow-blue-600/30 hover:brightness-110
-                  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
-              >
+            <div className="enter mt-10 flex flex-wrap gap-3" style={delay(240)}>
+              <Link to={ctaHref} className="btn btn-primary">
                 {ctaLabel}
-                <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+                <span aria-hidden className="btn-arrow">→</span>
               </Link>
-            </Reveal>
+            </div>
           )}
         </div>
-        {hasImage && (
-          <Reveal delay={200}>
-            <div className="relative">
-              <div aria-hidden className="absolute -inset-3 rounded-3xl bg-gradient-to-br from-gold-300/60 to-azure-300/40 blur-lg" />
-              <MediaImg mediaId={imageMediaId} className="relative max-h-96 rounded-2xl shadow-2xl shadow-blue-600/20" />
+        <div className="enter" style={delay(200)}>
+          {hasImage ? (
+            <MediaImg mediaId={imageMediaId} className="aspect-[4/5] max-h-[34rem] shadow-[var(--shadow-lg)] ring-1 ring-neutral-900/5" />
+          ) : (
+            /* no hero photo in the CMS yet: the project mark in its rings */
+            <div aria-hidden className="relative mx-auto hidden aspect-square w-full max-w-md place-items-center lg:grid">
+              <span className="absolute inset-0 rounded-full border border-blue-200/60" />
+              <span className="absolute inset-[12%] rounded-full border border-blue-200/80" />
+              <span className="absolute inset-[24%] rounded-full bg-white shadow-[var(--shadow-lg)]" />
+              <span className="absolute right-[13%] top-[13%] size-3 rounded-full bg-gold-500 ring-8 ring-gold-100" />
+              <img src="/logo.png" alt="" className="relative w-[38%] object-contain mix-blend-multiply" />
             </div>
-          </Reveal>
-        )}
+          )}
+        </div>
       </Container>
     </section>
   );

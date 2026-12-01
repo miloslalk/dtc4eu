@@ -15,11 +15,11 @@ export function GalleryBlock({ payload }: { payload: Record<string, unknown> }) 
   const images = gallery.data?.images ?? [];
 
   return (
-    <section className="py-14">
+    <section className="py-20 sm:py-28">
       <Container>
         {heading && <SectionHeading>{heading}</SectionHeading>}
         {images.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-12 text-center text-sm text-neutral-500">
+          <p className="rounded-[var(--radius-lg)] border border-dashed border-neutral-300 bg-white px-6 py-16 text-center text-sm text-neutral-500">
             {gallery.data?.description || t('site.galleryEmpty')}
           </p>
         ) : (
@@ -29,20 +29,14 @@ export function GalleryBlock({ payload }: { payload: Record<string, unknown> }) 
                 key={image.id}
                 type="button"
                 onClick={() => setLightbox(image)}
-                className="group relative overflow-hidden rounded-2xl shadow-lg shadow-blue-600/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+                className="group relative overflow-hidden rounded-[var(--radius-md)] ring-1 ring-neutral-900/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
               >
                 <img
                   src={image.url}
                   alt={image.altText || image.caption || ''}
                   loading="lazy"
-                  className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  className="zoom-img aspect-square w-full object-cover"
                 />
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-blue-900/50 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                {image.caption && (
-                  <span className="absolute inset-x-0 bottom-0 translate-y-2 p-3 text-left text-xs font-semibold text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                    {image.caption}
-                  </span>
-                )}
               </button>
             ))}
           </div>
@@ -51,7 +45,7 @@ export function GalleryBlock({ payload }: { payload: Record<string, unknown> }) 
 
       {lightbox && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/85 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal
           onClick={() => setLightbox(null)}

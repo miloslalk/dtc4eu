@@ -4,6 +4,7 @@
     "tagline": "Democratic Therapeutic Communities for Social Inclusion"
   },
   "nav": {
+    "workspace": "Workspace",
     "dashboard": "Dashboard",
     "facilities": "Facilities",
     "ternas": "Ternas",
@@ -62,7 +63,12 @@
     "notFound": "Page not found",
     "required": "Please fill in the required fields",
     "add": "Add",
-    "open": "Open"
+    "open": "Open",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "errorNetwork": "Cannot reach the server",
+    "errorGeneric": "Something went wrong"
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}",
