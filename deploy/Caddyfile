@@ -27,9 +27,16 @@
 		@hashed path_regexp \.(js|css|woff2?|png|jpe?g|webp|svg|gif|ico)$
 		header @hashed Cache-Control "public, max-age=31536000, immutable"
 		header /index.html Cache-Control "no-cache"
+
+		# The SPAs keep their tokens in localStorage, so injected script would own the
+		# session: only same-origin script, no plugins, no framing by other sites.
+		# Inline styles stay allowed (React style props, the CMS editor). Set on the
+		# static branch only, so the API's own sandbox CSP on media is not replaced.
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 	}
 
 	header {
+		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		X-Frame-Options SAMEORIGIN
 		Referrer-Policy strict-origin-when-cross-origin
