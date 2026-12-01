@@ -59,7 +59,7 @@ the new value here in the same change.
 | Bundle: platform pages JS (gzip) | 54816 bytes | must not grow | same (every lazy page chunk, summed) |
 | Bundle: public site JS (gzip) | 137015 bytes | must not grow | `website/frontend/.size-limit.json` |
 | Bundle: CMS admin JS (gzip) | 118183 bytes | must not grow | `website/frontend/.size-limit.json` |
-| Known high/critical dependency advisories | 3 | must not grow | `osv-scanner.toml` (E3) |
+| Known high/critical dependency advisories | 2 | must not grow | `osv-scanner.toml` (E3) |
 
 ## Exceptions
 
