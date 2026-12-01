@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { isHttpError } from '../../lib/http';
 import type { PageResponse } from '../../lib/types';
 
 export type FacilityType = 'TC' | 'GA' | 'SH';
@@ -145,8 +146,7 @@ async function nullOn404<T>(request: Promise<{ data: T }>): Promise<T | null> {
   try {
     return (await request).data;
   } catch (error: unknown) {
-    const status = (error as { response?: { status?: number } }).response?.status;
-    if (status === 404) return null;
+    if (isHttpError(error) && error.status === 404) return null;
     throw error;
   }
 }

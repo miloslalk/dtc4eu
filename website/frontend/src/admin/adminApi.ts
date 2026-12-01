@@ -276,7 +276,7 @@ export function useSubmissions(page: number) {
     queryFn: async (): Promise<SubmissionPage> => {
       const response = await adminApi.get<Submission[]>('/contact-submissions',
         { params: { page, size: INBOX_PAGE_SIZE } });
-      return { content: response.data, totalElements: Number(response.headers['x-total-count'] ?? response.data.length) };
+      return { content: response.data, totalElements: Number(response.headers.get('X-Total-Count') ?? response.data.length) };
     },
   });
 }
