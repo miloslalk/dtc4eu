@@ -30,7 +30,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
     private static final java.util.Set<String> ALLOWED_DURING_PASSWORD_CHANGE = java.util.Set.of(
-            "/api/v1/auth/me", "/api/v1/auth/me/password", "/api/v1/auth/logout");
+            "/api/v1/auth/me", "/api/v1/auth/me/password", "/api/v1/auth/me/language", "/api/v1/auth/logout");
 
     private final JwtService jwtService;
     private final AppUserDetailsService userDetailsService;

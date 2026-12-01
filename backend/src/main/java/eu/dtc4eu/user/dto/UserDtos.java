@@ -1,5 +1,6 @@
 package eu.dtc4eu.user.dto;
 
+import eu.dtc4eu.common.Languages;
 import eu.dtc4eu.user.entity.User;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -36,7 +37,7 @@ public final class UserDtos {
                     message = "letters, digits, dot, dash and underscore only") String username,
             @Email String email,
             @NotBlank @Size(max = 120) String fullName,
-            String preferredLang,
+            @Pattern(regexp = Languages.CODES) String preferredLang,
             @NotBlank @Size(min = 8, max = 100) String password,
             @NotEmpty Set<String> roles,
             List<Long> facilityIds,
@@ -48,7 +49,7 @@ public final class UserDtos {
     public record UpdateUserRequest(
             @Email String email,
             @NotBlank @Size(max = 120) String fullName,
-            String preferredLang,
+            @Pattern(regexp = Languages.CODES) String preferredLang,
             @Size(min = 8, max = 100) String password,
             Boolean active,
             @NotEmpty Set<String> roles,

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { api } from './api';
+import i18n, { changeLanguage, initialSwitch, isSupportedLanguage, rememberSignedOutChoice, takeSignedOutChoice } from './i18n';
 import { tokenStore } from './tokenStore';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
 import type { MeResponse, RoleCode, ScopeInfo, TokenResponse, UserInfo } from './types';
@@ -14,6 +15,32 @@ interface AuthContextValue {
   /** clears the forced-change state after a successful password change */
   passwordChanged: () => void;
   hasAnyRole: (...roles: RoleCode[]) => boolean;
+  /** switches the interface language; saved on the account when signed in */
+  chooseLanguage: (lng: string) => Promise<void>;
+}
+
+async function saveLanguage(lng: string) {
+  try {
+    await api.put('/auth/me/language', { language: lng });
+  } catch {
+    // best effort — the browser keeps the choice either way
+  }
+}
+
+/**
+ * At sign-in the account's saved language wins, so a shared computer does not carry
+ * the previous person's choice; a language picked on the sign-in screen is saved instead.
+ */
+async function syncLanguage(account: UserInfo): Promise<string> {
+  await initialSwitch;
+  if (takeSignedOutChoice() || !isSupportedLanguage(account.preferredLang)) {
+    await saveLanguage(i18n.language);
+    return i18n.language;
+  }
+  if (account.preferredLang !== i18n.language) {
+    await changeLanguage(account.preferredLang);
+  }
+  return account.preferredLang;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -30,8 +57,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     api
       .get<MeResponse>('/auth/me')
-      .then(({ data }) => {
-        setUser(data.user);
+      .then(async ({ data }) => {
+        const preferredLang = await syncLanguage(data.user);
+        setUser({ ...data.user, preferredLang });
         setScope(data.scope);
       })
       .catch(() => tokenStore.clear())
@@ -41,7 +69,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (username: string, password: string) => {
     const { data } = await api.post<TokenResponse>('/auth/login', { username, password });
     tokenStore.set(data.accessToken, data.refreshToken);
-    setUser(data.user);
+    const preferredLang = await syncLanguage(data.user);
+    setUser({ ...data.user, preferredLang });
     const me = await api.get<MeResponse>('/auth/me');
     setScope(me.data.scope);
   }, []);
@@ -67,9 +96,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const signedIn = user !== null;
+  const chooseLanguage = useCallback(
+    async (lng: string) => {
+      await changeLanguage(lng);
+      if (signedIn) {
+        await saveLanguage(lng);
+        setUser((current) => (current ? { ...current, preferredLang: lng } : current));
+      } else {
+        rememberSignedOutChoice();
+      }
+    },
+    [signedIn],
+  );
+
   const value = useMemo(
-    () => ({ user, scope, initializing, login, logout, passwordChanged, hasAnyRole }),
-    [user, scope, initializing, login, logout, passwordChanged, hasAnyRole],
+    () => ({ user, scope, initializing, login, logout, passwordChanged, hasAnyRole, chooseLanguage }),
+    [user, scope, initializing, login, logout, passwordChanged, hasAnyRole, chooseLanguage],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,6 +1,8 @@
 package eu.dtc4eu.security.dto;
 
+import eu.dtc4eu.common.Languages;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
@@ -35,6 +37,9 @@ public final class AuthDtos {
 
     public record ChangePasswordRequest(@NotBlank String currentPassword,
                                         @NotBlank @Size(min = 10, max = 100) String newPassword) {
+    }
+
+    public record ChangeLanguageRequest(@NotBlank @Pattern(regexp = Languages.CODES) String language) {
     }
 
     /** Data scope of the caller (spec §6); empty lists mean the role is not list-restricted. */

@@ -1,5 +1,6 @@
 package eu.dtc4eu.security;
 
+import eu.dtc4eu.security.dto.AuthDtos.ChangeLanguageRequest;
 import eu.dtc4eu.security.dto.AuthDtos.ChangePasswordRequest;
 import eu.dtc4eu.security.dto.AuthDtos.LoginRequest;
 import eu.dtc4eu.security.dto.AuthDtos.MeResponse;
@@ -15,6 +16,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,6 +34,7 @@ public class AuthController {
     private final PasswordPolicyService passwordPolicyService;
     private final PasswordChangeGate passwordChangeGate;
     private final LoginThrottle loginThrottle;
+    private final LanguagePreference languagePreference;
 
     @Operation(summary = "Log in with username + password, returns access and refresh tokens "
             + "(429 after repeated failures)")
@@ -74,6 +77,14 @@ public class AuthController {
     public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request,
                                                @AuthenticationPrincipal AppUserDetails principal) {
         passwordPolicyService.changePassword(principal, request.currentPassword(), request.newPassword());
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Save the caller's own interface language")
+    @PutMapping("/me/language")
+    public ResponseEntity<Void> changeLanguage(@Valid @RequestBody ChangeLanguageRequest request,
+                                               @AuthenticationPrincipal AppUserDetails principal) {
+        languagePreference.save(principal.getId(), request.language());
         return ResponseEntity.noContent().build();
     }
 

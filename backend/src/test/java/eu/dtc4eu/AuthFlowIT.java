@@ -106,6 +106,34 @@ class AuthFlowIT {
     }
 
     @Test
+    void languageIsSavedOnTheAccountAndReturnedAtNextLogin() {
+        TokenResponse tokens = rest.postForEntity("/api/v1/auth/login",
+                Map.of("username", "admin", "password", "Dtc4eu!Admin2026"), TokenResponse.class).getBody();
+        assertThat(tokens).isNotNull();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(tokens.accessToken());
+
+        ResponseEntity<Void> saved = rest.exchange("/api/v1/auth/me/language", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("language", "sr-Latn"), headers), Void.class);
+        assertThat(saved.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+        TokenResponse again = rest.postForEntity("/api/v1/auth/login",
+                Map.of("username", "admin", "password", "Dtc4eu!Admin2026"), TokenResponse.class).getBody();
+        assertThat(again.user().preferredLang()).isEqualTo("sr-Latn");
+
+        ResponseEntity<Map> unknown = rest.exchange("/api/v1/auth/me/language", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("language", "xx"), headers), Map.class);
+        assertThat(unknown.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+        ResponseEntity<Map> anonymous = rest.exchange("/api/v1/auth/me/language", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("language", "it")), Map.class);
+        assertThat(anonymous.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+
+        rest.exchange("/api/v1/auth/me/language", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("language", "en"), headers), Void.class);
+    }
+
+    @Test
     void anonymousRequestGets401InSpecShape() {
         ResponseEntity<Map> response = rest.getForEntity("/api/v1/auth/me", Map.class);
 

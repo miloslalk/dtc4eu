@@ -48,14 +48,41 @@ i18n.use(initReactI18next).init({
 });
 
 // load the stored language's strings first, then switch, so the UI never shows raw keys
-if (initial !== 'en') {
-  void ensureLoaded(initial).then(() => i18n.changeLanguage(initial));
-}
+export const initialSwitch =
+  initial !== 'en' ? ensureLoaded(initial).then(() => i18n.changeLanguage(initial)) : Promise.resolve();
 
 /** Switches the interface language, fetching its strings on first use. */
 export async function changeLanguage(lng: string) {
+  // a later switch (e.g. the account's language) must not be overtaken by the start-up one
+  await initialSwitch;
   await ensureLoaded(lng);
   await i18n.changeLanguage(lng);
+}
+
+export function isSupportedLanguage(lng: string | null | undefined): lng is string {
+  return LANGUAGES.some((lang) => lang.code === lng);
+}
+
+const SIGNED_OUT_CHOICE_KEY = 'dtc4eu.langChosenSignedOut';
+
+/** Marks a language picked on the sign-in screen: at the next sign-in it replaces the account's saved one. */
+export function rememberSignedOutChoice() {
+  try {
+    localStorage.setItem(SIGNED_OUT_CHOICE_KEY, '1');
+  } catch {
+    // storage unavailable: the account's language wins at sign-in
+  }
+}
+
+/** Whether a language was picked while signed out; clears the mark. */
+export function takeSignedOutChoice(): boolean {
+  try {
+    const picked = localStorage.getItem(SIGNED_OUT_CHOICE_KEY) === '1';
+    localStorage.removeItem(SIGNED_OUT_CHOICE_KEY);
+    return picked;
+  } catch {
+    return false;
+  }
 }
 
 i18n.on('languageChanged', (lng) => {
