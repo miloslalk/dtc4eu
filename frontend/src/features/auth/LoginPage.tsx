@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../lib/auth';
 import { apiErrorMessage } from '../../lib/api';
 import { Button } from '../../components/Button';
+import { LanguagePicker } from '../../components/LanguagePicker';
 import { TextField } from '../../components/fields';
 
 const schema = z.object({
@@ -62,7 +63,10 @@ export function LoginPage() {
       </aside>
 
       {/* Form */}
-      <main className="flex flex-col items-center justify-center gap-10 px-6 py-12">
+      <main className="relative flex flex-col items-center justify-center gap-10 px-6 py-12">
+        <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+          <LanguagePicker fullNames />
+        </div>
         <div className="animate-page-in w-full max-w-sm">
           <img src="/logo.png" alt="DTC4EU" className="mb-8 size-16 object-contain lg:hidden" />
           <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900">{t('auth.signIn')}</h1>

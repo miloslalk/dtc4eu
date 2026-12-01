@@ -67,7 +67,12 @@
     "notFound": "Nie znaleziono strony",
     "required": "Wypełnij wymagane pola",
     "add": "Dodaj",
-    "open": "Otwórz"
+    "open": "Otwórz",
+    "openMenu": "Otwórz menu",
+    "closeMenu": "Zamknij menu",
+    "language": "Język",
+    "errorNetwork": "Nie można połączyć się z serwerem",
+    "errorGeneric": "Coś poszło nie tak"
   },
   "dashboard": {
     "welcome": "Witaj, {{name}}",

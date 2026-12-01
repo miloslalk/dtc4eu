@@ -1,5 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { cycleStore, tokenStore } from './tokenStore';
+import i18n from './i18n';
 import type { ApiErrorBody, TokenResponse } from './types';
 
 /**
@@ -67,10 +68,10 @@ export function apiErrorMessage(error: unknown): string {
       return body.message;
     }
     if (error.code === 'ERR_NETWORK') {
-      return 'Cannot reach the server';
+      return i18n.t('common.errorNetwork');
     }
   }
-  return 'Something went wrong';
+  return i18n.t('common.errorGeneric');
 }
 
 /** Triggers a browser download for a blob response (CSV exports). */

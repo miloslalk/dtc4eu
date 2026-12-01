@@ -4,15 +4,20 @@ import en from '../locales/en.json';
 
 // English is bundled. The other interface languages are static JSON under
 // public/locales/, fetched only when chosen, so they never weigh on the
-// bundle. TR and PL are machine drafts awaiting partner review (spec §9) —
+// bundle. The others are machine drafts awaiting partner review (spec §9) —
 // questionnaire item text always stays in the client's verbatim wording.
+// Only the platform is translated; the public website stays English.
 export const LANGUAGES = [
   { code: 'en', label: 'English' },
+  { code: 'it', label: 'Italiano (draft)' },
+  { code: 'sr-Latn', label: 'Srpski – latinica (draft)' },
+  { code: 'pt', label: 'Português (draft)' },
+  { code: 'lt', label: 'Lietuvių (draft)' },
   { code: 'tr', label: 'Türkçe (draft)' },
   { code: 'pl', label: 'Polski (draft)' },
 ];
 
-const LAZY_LANGUAGES = new Set(['tr', 'pl']);
+const LAZY_LANGUAGES = new Set(LANGUAGES.map((lang) => lang.code).filter((code) => code !== 'en'));
 
 async function ensureLoaded(lng: string) {
   if (!LAZY_LANGUAGES.has(lng) || i18n.hasResourceBundle(lng, 'translation')) return;

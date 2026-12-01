@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../lib/auth';
 import { useCycle } from '../lib/cycle';
 import { cycleLabel } from '../lib/types';
-import { changeLanguage, LANGUAGES } from '../lib/i18n';
+import { LanguagePicker } from '../components/LanguagePicker';
 import type { RoleCode } from '../lib/types';
 import { Icon, type IconName } from '../components/icons';
 import { Spinner } from '../components/Spinner';
@@ -32,7 +32,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export function AppShell() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user, logout, hasAnyRole } = useAuth();
   const { cycles, selected, select, readOnly } = useCycle();
   const navigate = useNavigate();
@@ -88,7 +88,7 @@ export function AppShell() {
           <button
             type="button"
             onClick={() => setNavOpen(false)}
-            aria-label="Close menu"
+            aria-label={t('common.closeMenu')}
             className="ml-auto grid size-8 place-items-center rounded-lg text-neutral-500 hover:bg-neutral-100 lg:hidden"
           >
             <Icon name="close" className="size-4" />
@@ -139,7 +139,7 @@ export function AppShell() {
           <button
             type="button"
             onClick={() => setNavOpen(true)}
-            aria-label="Open menu"
+            aria-label={t('common.openMenu')}
             className="grid size-9 place-items-center rounded-[10px] border border-neutral-200 text-neutral-600 hover:bg-neutral-100 lg:hidden"
           >
             <Icon name="menu" className="size-[18px]" />
@@ -174,22 +174,7 @@ export function AppShell() {
           </div>
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <label className="relative flex items-center rounded-[10px] text-neutral-500 hover:bg-neutral-100">
-              <Icon name="globe" className="pointer-events-none absolute left-2.5 size-4" />
-              <select
-                value={i18n.language}
-                onChange={(e) => void changeLanguage(e.target.value)}
-                className="cursor-pointer appearance-none bg-transparent py-1.5 pl-8 pr-2.5 text-sm font-semibold text-neutral-600
-                  focus:outline-none"
-                aria-label="Language"
-              >
-                {LANGUAGES.map((lang) => (
-                  <option key={lang.code} value={lang.code} title={lang.label}>
-                    {lang.code.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <LanguagePicker />
 
             <div ref={menuRef} className="relative">
               <button
