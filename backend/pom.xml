@@ -25,6 +25,8 @@
     <jackson-bom.version>2.21.9</jackson-bom.version>
     <netty.version>4.1.141.Final</netty.version>
     <postgresql.version>42.7.15</postgresql.version>
+    <httpclient5.version>5.6.5</httpclient5.version>
+    <httpcore5.version>5.4.4</httpcore5.version>
     <!-- overrides Boot-managed version for JDK 25 toolchain support -->
     <lombok.version>1.18.48</lombok.version>
     <!-- Boot 3.5 manages 1.21.2, whose docker-java speaks API 1.32 — below the
