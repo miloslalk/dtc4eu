@@ -1,23 +1,32 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSubmissionMutations, useSubmissions } from './adminApi';
+import { INBOX_PAGE_SIZE, useSubmissionMutations, useSubmissions } from './adminApi';
 import { Button, EmptyState } from './components/ui';
 import { Spinner } from '../site/components/Spinner';
 
 export function InboxPage() {
   const { t } = useTranslation();
-  const submissions = useSubmissions();
+  const [page, setPage] = useState(0);
+  const submissions = useSubmissions(page);
   const { setRead, remove } = useSubmissionMutations();
+  const rows = submissions.data?.content ?? [];
+  const pages = Math.max(1, Math.ceil((submissions.data?.totalElements ?? 0) / INBOX_PAGE_SIZE));
+
+  // deleting the last message of the last page leaves nothing to show there
+  useEffect(() => {
+    if (submissions.data && page >= pages) setPage(pages - 1);
+  }, [submissions.data, page, pages]);
 
   if (submissions.isLoading) return <Spinner />;
 
   return (
     <div>
       <h1 className="mb-5 admin-title">{t('admin.nav.inbox')}</h1>
-      {(submissions.data ?? []).length === 0 ? (
+      {rows.length === 0 ? (
         <EmptyState message={t('admin.common.empty')} />
       ) : (
         <div className="space-y-3">
-          {(submissions.data ?? []).map((submission) => (
+          {rows.map((submission) => (
             <article key={submission.id}
               className={`rounded-xl border bg-white px-5 py-4 shadow-sm ${
                 submission.read ? 'border-neutral-200' : 'border-gold-400'
@@ -46,6 +55,17 @@ export function InboxPage() {
             </article>
           ))}
         </div>
+      )}
+      {pages > 1 && (
+        <nav className="mt-5 flex items-center gap-3" aria-label="Inbox pages">
+          <Button variant="ghost" disabled={page === 0} onClick={() => setPage(page - 1)}>
+            {t('admin.common.newer')}
+          </Button>
+          <span className="text-sm text-neutral-500">{t('admin.common.pageOf', { page: page + 1, pages })}</span>
+          <Button variant="ghost" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>
+            {t('admin.common.older')}
+          </Button>
+        </nav>
       )}
     </div>
   );

@@ -72,7 +72,10 @@
       "duplicate": "Duplicate",
       "remove": "Remove",
       "viewPage": "View page",
-      "unsaved": "Unsaved changes"
+      "unsaved": "Unsaved changes",
+      "newer": "Newer",
+      "older": "Older",
+      "pageOf": "Page {{page}} of {{pages}}"
     }
   }
 }

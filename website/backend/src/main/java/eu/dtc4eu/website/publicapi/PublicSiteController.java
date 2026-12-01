@@ -3,6 +3,7 @@ package eu.dtc4eu.website.publicapi;
 import eu.dtc4eu.website.common.error.NotFoundException;
 import eu.dtc4eu.website.contact.dto.ContactDtos;
 import eu.dtc4eu.website.contact.service.ContactService;
+import eu.dtc4eu.website.contact.service.ContactThrottle;
 import eu.dtc4eu.website.gallery.dto.GalleryDtos;
 import eu.dtc4eu.website.gallery.service.GalleryService;
 import eu.dtc4eu.website.media.service.MediaResponses;
@@ -15,6 +16,7 @@ import eu.dtc4eu.website.page.repository.PageBlockRepository;
 import eu.dtc4eu.website.page.repository.PageRepository;
 import eu.dtc4eu.website.settings.service.SettingsService;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -54,6 +56,7 @@ public class PublicSiteController {
     private final MediaService mediaService;
     private final SettingsService settingsService;
     private final ContactService contactService;
+    private final ContactThrottle contactThrottle;
     private final PublishedContent publishedContent;
 
     public record NavItem(String slug, String label) {
@@ -157,9 +160,10 @@ public class PublicSiteController {
         return cached(settingsService.all());
     }
 
-    @Operation(summary = "Submit the contact form")
+    @Operation(summary = "Submit the contact form (429 after too many messages)")
     @PostMapping("/contact")
-    public void contact(@Valid @RequestBody ContactDtos.SubmitRequest request) {
+    public void contact(@Valid @RequestBody ContactDtos.SubmitRequest request, HttpServletRequest http) {
+        contactThrottle.acquire(http.getRemoteAddr());
         contactService.submit(request);
     }
 

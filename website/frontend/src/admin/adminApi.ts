@@ -89,6 +89,11 @@ export interface Submission {
   createdAt: string;
 }
 
+export interface SubmissionPage {
+  content: Submission[];
+  totalElements: number;
+}
+
 export interface AdminUserRow {
   id: number;
   username: string;
@@ -263,10 +268,16 @@ export function useGalleryMutations() {
   };
 }
 
-export function useSubmissions() {
+export const INBOX_PAGE_SIZE = 50;
+
+export function useSubmissions(page: number) {
   return useQuery({
-    queryKey: ['admin', 'inbox'],
-    queryFn: async () => (await adminApi.get<Submission[]>('/contact-submissions')).data,
+    queryKey: ['admin', 'inbox', page],
+    queryFn: async (): Promise<SubmissionPage> => {
+      const response = await adminApi.get<Submission[]>('/contact-submissions',
+        { params: { page, size: INBOX_PAGE_SIZE } });
+      return { content: response.data, totalElements: Number(response.headers['x-total-count'] ?? response.data.length) };
+    },
   });
 }
 
