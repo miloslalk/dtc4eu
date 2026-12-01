@@ -53,12 +53,12 @@ the new value here in the same change.
 
 | Metric | Today | Direction | Source |
 |--------|-------|-----------|--------|
-| Backend line coverage | 86.4% | must not fall | `backend/target/site/jacoco/jacoco.xml` |
+| Backend line coverage | 86.43% | must not fall | `backend/target/site/jacoco/jacoco.xml` |
 | Backend branch coverage | 71.02% | must not fall | same |
-| Bundle: platform JS (gzip) | 146118 bytes | must not grow | `frontend/.size-limit.json` (initial chunk `index-*.js`: what sign-in downloads) |
-| Bundle: platform pages JS (gzip) | 54816 bytes | must not grow | same (every lazy page chunk, summed) |
-| Bundle: public site JS (gzip) | 137015 bytes | must not grow | `website/frontend/.size-limit.json` |
-| Bundle: CMS admin JS (gzip) | 118183 bytes | must not grow | `website/frontend/.size-limit.json` |
+| Bundle: platform JS (gzip) | 136982 bytes | must not grow | `frontend/.size-limit.json` (initial chunk `index-*.js`: what sign-in downloads) |
+| Bundle: platform pages JS (gzip) | 53060 bytes | must not grow | same (every lazy page chunk, summed) |
+| Bundle: public site JS (gzip) | 126445 bytes | must not grow | `website/frontend/.size-limit.json` |
+| Bundle: CMS admin JS (gzip) | 112515 bytes | must not grow | `website/frontend/.size-limit.json` |
 | Known high/critical dependency advisories | 2 | must not grow | `osv-scanner.toml` (E3) |
 
 ## Exceptions
