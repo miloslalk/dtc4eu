@@ -1,6 +1,6 @@
 package eu.dtc4eu.questionnaire.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import eu.dtc4eu.audit.AuditService;
 import eu.dtc4eu.common.error.BadRequestException;
 import eu.dtc4eu.common.error.NotFoundException;

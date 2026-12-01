@@ -1,6 +1,6 @@
 package eu.dtc4eu.website.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import eu.dtc4eu.website.adminuser.entity.AdminUser;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
@@ -23,7 +23,7 @@ class JwtAuthenticationFilterTest {
     private final JwtService jwtService = mock(JwtService.class);
     private final AdminUserDetailsService userDetailsService = mock(AdminUserDetailsService.class);
     private final JwtAuthenticationFilter filter =
-            new JwtAuthenticationFilter(jwtService, userDetailsService, new ObjectMapper().findAndRegisterModules());
+            new JwtAuthenticationFilter(jwtService, userDetailsService, new ObjectMapper());
 
     @AfterEach
     void clearContext() {

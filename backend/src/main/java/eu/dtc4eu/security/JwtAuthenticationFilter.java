@@ -1,6 +1,6 @@
 package eu.dtc4eu.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import eu.dtc4eu.common.error.ApiError;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;

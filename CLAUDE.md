@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-DTC4EU (Erasmus KA220 — Democratic Therapeutic Communities for Social Inclusion): a platform for running annual quality-evaluation cycles across therapeutic-community facilities. Stack: Java 17 / Spring Boot 3.3.x / Maven backend, PostgreSQL 16 + Flyway, JWT (jjwt) security, MinIO/S3 storage; React 18 + TypeScript + Vite frontend.
+DTC4EU (Erasmus KA220 — Democratic Therapeutic Communities for Social Inclusion): a platform for running annual quality-evaluation cycles across therapeutic-community facilities. Stack: Java 17 / Spring Boot 4.2 (Spring 7, Jackson 3, Hibernate 7) / Maven backend, PostgreSQL 16 + Flyway, JWT (jjwt) security, MinIO/S3 storage; React 18 + TypeScript + Vite frontend.
 
 **Read `CONSTRAINTS.md` before writing code. Do not weaken it to make a change pass.** Run `npm run check:fast` after edits and `npm run check:task` (≈ 3 min, Docker must be running) before handing work back.
 

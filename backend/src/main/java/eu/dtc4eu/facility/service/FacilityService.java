@@ -2,7 +2,7 @@ package eu.dtc4eu.facility.service;
 
 import eu.dtc4eu.audit.AuditService;
 import eu.dtc4eu.user.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import eu.dtc4eu.questionnaire.service.ProfileSchemaService;
 import eu.dtc4eu.questionnaire.service.ProfileValidationService;
 import eu.dtc4eu.common.error.BadRequestException;
@@ -403,8 +403,8 @@ public class FacilityService {
             return schema;
         }
         JsonNode copy = schema.deepCopy();
-        com.fasterxml.jackson.databind.node.ArrayNode sections =
-                (com.fasterxml.jackson.databind.node.ArrayNode) copy.path("sections");
+        tools.jackson.databind.node.ArrayNode sections =
+                (tools.jackson.databind.node.ArrayNode) copy.path("sections");
         for (int i = sections.size() - 1; i >= 0; i--) {
             if (sections.get(i).path("restricted").asBoolean(false)) {
                 sections.remove(i);
