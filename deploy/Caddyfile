@@ -54,8 +54,18 @@
 
 # Staging (FIX-LIST X3, deploy/docker-compose.staging.yml). Unset → a local-only
 # name with an internal certificate; 502 while the staging stack is down.
+# Every staging account shares STAGING_USER_PASSWORD, so only the addresses in
+# STAGING_ALLOWED_IPS (space-separated IPs/CIDRs, deploy/.env) reach it; unset →
+# closed. Browser basic auth is not an option: it would take the Authorization
+# header the platform's Bearer tokens use.
 {$STAGING_DOMAIN:staging.localhost} {
+	@outsider not remote_ip {$STAGING_ALLOWED_IPS:127.0.0.1/32}
+	respond @outsider "Staging is restricted to allowed addresses" 403
+
 	encode zstd gzip
 	reverse_proxy staging-web:80
-	header X-Robots-Tag "noindex, nofollow"
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex, nofollow"
+	}
 }
