@@ -267,7 +267,7 @@
     "visit": "Visita {{n}}",
     "finalForum": "Forum finale",
     "facilityCountRule": "Una terna collega esattamente 3 strutture",
-    "coordinatorRule": "Le terne TCS hanno 2 coordinatori; GAS/SHS ne hanno 1",
+    "coordinatorRule": "Le terne TCS hanno 1 o 2 coordinatori; GAS/SHS ne hanno 1",
     "types": {
       "TCS": "Terna di CT",
       "GAS": "Terna di GA",

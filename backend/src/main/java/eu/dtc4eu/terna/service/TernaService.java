@@ -55,7 +55,7 @@ import java.util.stream.Collectors;
 /**
  * Module 2. Business rules (spec T3): exactly 3 facilities per terna with
  * their internal facilitators auto-pulled from this cycle's participation;
- * 2 coordinators for TCS ternas, 1 for GAS/SHS; 5 key dates (founding +
+ * 1–2 coordinators for TCS ternas, 1 for GAS/SHS; 5 key dates (founding +
  * 3 visits + final forum); a facility joins at most one terna per cycle.
  * Assigned coordinators automatically receive user_terna_access scope.
  */
@@ -222,12 +222,13 @@ public class TernaService {
                     + " facilities only; not " + String.join(", ", outsideSetting));
         }
 
-        // coordinator count by type: 2 for TCS, 1 for GAS/SHS
+        // coordinator count by type: 1–2 for TCS, 1 for GAS/SHS
         List<Long> coordinatorIds = request.coordinatorIds() == null ? List.of() : request.coordinatorIds();
-        int required = terna.requiredCoordinators();
-        if (new HashSet<>(coordinatorIds).size() != required) {
-            throw new BadRequestException(terna.getTernaType() + " ternas require exactly " + required
-                    + " coordinator" + (required > 1 ? "s" : ""));
+        int max = terna.maxCoordinators();
+        int count = new HashSet<>(coordinatorIds).size();
+        if (count < 1 || count > max) {
+            throw new BadRequestException(terna.getTernaType() + " ternas require "
+                    + (max > 1 ? "1 or " + max + " coordinators" : "exactly 1 coordinator"));
         }
         List<User> coordinators = userRepository.findAllById(coordinatorIds);
         if (coordinators.size() != coordinatorIds.size()) {

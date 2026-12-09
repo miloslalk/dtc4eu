@@ -267,7 +267,7 @@
     "visit": "Wizyta {{n}}",
     "finalForum": "Forum końcowe",
     "facilityCountRule": "Terna łączy dokładnie 3 placówki",
-    "coordinatorRule": "Terny TCS mają 2 koordynatorów; GAS/SHS mają 1",
+    "coordinatorRule": "Terny TCS mają 1 lub 2 koordynatorów; GAS/SHS mają 1",
     "types": {
       "TCS": "Terna TC",
       "GAS": "Terna GA",

@@ -263,7 +263,7 @@
     "visit": "Visit {{n}}",
     "finalForum": "Final forum",
     "facilityCountRule": "A terna links exactly 3 facilities",
-    "coordinatorRule": "TCS ternas have 2 coordinators; GAS/SHS have 1",
+    "coordinatorRule": "TCS ternas have 1 or 2 coordinators; GAS/SHS have 1",
     "types": {
       "TCS": "TCs terna",
       "GAS": "GAs terna",

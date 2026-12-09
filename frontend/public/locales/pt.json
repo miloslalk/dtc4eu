@@ -267,7 +267,7 @@
     "visit": "Visita {{n}}",
     "finalForum": "Fórum final",
     "facilityCountRule": "Uma terna liga exatamente 3 unidades",
-    "coordinatorRule": "As ternas TCS têm 2 coordenadores; GAS/SHS têm 1",
+    "coordinatorRule": "As ternas TCS têm 1 ou 2 coordenadores; GAS/SHS têm 1",
     "types": {
       "TCS": "Terna de CT",
       "GAS": "Terna de GA",

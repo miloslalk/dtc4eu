@@ -180,7 +180,7 @@ Endpoints:
 Endpoints:
 - `GET/POST /ternas` (filters: type, facility, date range, cycle), `GET/PUT /ternas/{id}`
 - assign 3 facilities (+ auto-pull each facility's internal facilitator), coordinators, and the 5 dates.
-**Business rules:** exactly 3 facilities; 2 coordinators for `TCS`, 1 for `GAS/SHS`; a facility may belong to other ternas in other cycles.
+**Business rules:** exactly 3 facilities; 1–2 coordinators for `TCS` (client, Dec 2026: the Turkish ternas run with one; originally exactly 2), 1 for `GAS/SHS`; a facility may belong to other ternas in other cycles.
 **Done when:** a coordinator can build a terna, sees only assigned ternas, and validation enforces the facility/coordinator counts.
 
 ### T4 — Questionnaire definitions (admin)

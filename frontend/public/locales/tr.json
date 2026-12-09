@@ -267,7 +267,7 @@
     "visit": "Ziyaret {{n}}",
     "finalForum": "Kapanış forumu",
     "facilityCountRule": "Bir terna tam olarak 3 tesisi bağlar",
-    "coordinatorRule": "TCS ternalarının 2 koordinatörü vardır; GAS/SHS ternalarının 1",
+    "coordinatorRule": "TCS ternalarının 1 veya 2 koordinatörü vardır; GAS/SHS ternalarının 1",
     "types": {
       "TCS": "TC ternası",
       "GAS": "GA ternası",

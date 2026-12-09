@@ -64,8 +64,11 @@ public class Terna {
         };
     }
 
-    /** 2 coordinators for TCS ternas, 1 for GAS/SHS (spec T3). */
-    public int requiredCoordinators() {
+    /**
+     * Up to 2 coordinators for TCS ternas, 1 for GAS/SHS (spec T3). The client's
+     * Turkish TCS ternas (Dec 2026) run with a single coordinator, so 1 is the minimum.
+     */
+    public int maxCoordinators() {
         return ternaType == TernaType.TCS ? 2 : 1;
     }
 }

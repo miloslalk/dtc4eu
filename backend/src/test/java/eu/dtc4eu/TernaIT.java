@@ -93,13 +93,13 @@ class TernaIT {
         assertThat(rest.exchange("/api/v1/ternas", HttpMethod.POST, new HttpEntity<>(twoFacilities, coordinator),
                 Map.class).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
-        // TCS with 1 coordinator → 400
-        Map<String, Object> oneCoordinator = payload("T1", "TCS", facilityIds.subList(0, 3),
-                List.of(coordinator1Id));
+        // TCS with no coordinator → 400 (as admin: a coordinator is refused earlier for not coordinating it)
+        Map<String, Object> noCoordinator = payload("T1", "TCS", facilityIds.subList(0, 3), List.of());
         ResponseEntity<Map> tcsOne = rest.exchange("/api/v1/ternas", HttpMethod.POST,
-                new HttpEntity<>(oneCoordinator, coordinator), Map.class);
+                new HttpEntity<>(noCoordinator, admin()), Map.class);
         assertThat(tcsOne.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat((String) tcsOne.getBody().get("message")).contains("2 coordinators");
+        assertThat((String) tcsOne.getBody().get("message")).contains("1 or 2 coordinators");
     }
 
     @Test
@@ -354,5 +354,21 @@ class TernaIT {
                 new HttpEntity<>(payload("T1", "TCS", facilityIds.subList(0, 3), List.of(coordinator1Id, researcherId)),
                         researcher), Map.class);
         assertThat(restaffed.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    /** The Turkish TCS ternas (Dec 2026) run with one coordinator, so a TCS terna takes 1 or 2. */
+    @Test
+    @Order(12)
+    @SuppressWarnings("unchecked")
+    void tcsTernaTakesASingleCoordinator() {
+        Object t1Id = ((List<Map<String, Object>>) rest.exchange("/api/v1/ternas", HttpMethod.GET,
+                new HttpEntity<>(admin()), Map.class).getBody().get("content")).stream()
+                .filter(t -> "T1".equals(t.get("ternaCode"))).findFirst().orElseThrow().get("id");
+
+        ResponseEntity<Map> single = rest.exchange("/api/v1/ternas/" + t1Id, HttpMethod.PUT,
+                new HttpEntity<>(payload("T1", "TCS", facilityIds.subList(0, 3), List.of(coordinator1Id)),
+                        admin()), Map.class);
+        assertThat(single.getStatusCode()).as(String.valueOf(single.getBody())).isEqualTo(HttpStatus.OK);
+        assertThat((List<?>) single.getBody().get("coordinators")).hasSize(1);
     }
 }

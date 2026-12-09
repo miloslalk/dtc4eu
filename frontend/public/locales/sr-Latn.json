@@ -267,7 +267,7 @@
     "visit": "Poseta {{n}}",
     "finalForum": "Završni forum",
     "facilityCountRule": "Terna povezuje tačno 3 ustanove",
-    "coordinatorRule": "TCS terne imaju 2 koordinatora; GAS/SHS imaju 1",
+    "coordinatorRule": "TCS terne imaju 1 ili 2 koordinatora; GAS/SHS imaju 1",
     "types": {
       "TCS": "Terna TZ",
       "GAS": "Terna GA",

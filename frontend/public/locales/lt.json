@@ -267,7 +267,7 @@
     "visit": "{{n}} vizitas",
     "finalForum": "Baigiamasis forumas",
     "facilityCountRule": "Terna jungia lygiai 3 įstaigas",
-    "coordinatorRule": "TCS ternos turi 2 koordinatorius; GAS/SHS — 1",
+    "coordinatorRule": "TCS ternos turi 1 arba 2 koordinatorius; GAS/SHS — 1",
     "types": {
       "TCS": "TB terna",
       "GAS": "GA terna",

@@ -33,3 +33,6 @@ tools/*.zip
 semgrep-results.json
 osv-results.json
 node_modules/
+
+# Real rosters and generated credentials for tools/provision_ternas.py
+tools/private/

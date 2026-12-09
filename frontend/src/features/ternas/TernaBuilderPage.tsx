@@ -74,7 +74,8 @@ export function TernaBuilderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existing, isEdit]);
 
-  const requiredCoordinators = ternaType === 'TCS' ? 2 : 1;
+  // TCS takes 1 or 2 coordinators (the Turkish ternas run with one), GAS/SHS exactly 1
+  const maxCoordinators = ternaType === 'TCS' ? 2 : 1;
   // a terna links facilities of its own setting only (spec §3.3; enforced by the API too)
   const settingOf: Record<TernaType, string> = { TCS: 'TC', GAS: 'GA', SHS: 'SH' };
   const facilityOptions = facilities.data?.content ?? [];
@@ -136,7 +137,7 @@ export function TernaBuilderPage() {
       setError(t('ternas.facilityCountRule'));
       return;
     }
-    if (coordinatorIds.length !== requiredCoordinators) {
+    if (coordinatorIds.length < 1 || coordinatorIds.length > maxCoordinators) {
       setError(t('ternas.coordinatorRule'));
       return;
     }
@@ -276,7 +277,7 @@ export function TernaBuilderPage() {
           <legend className="mb-1 text-sm font-semibold text-neutral-700">
             {t('ternas.coordinators')}{' '}
             <span className="font-normal text-neutral-500">
-              — {t('ternas.coordinatorRule')} ({coordinatorIds.length}/{requiredCoordinators})
+              — {t('ternas.coordinatorRule')} ({coordinatorIds.length}/{maxCoordinators})
             </span>
           </legend>
           <div className="grid max-h-40 grid-cols-1 gap-1.5 sm:grid-cols-2 overflow-y-auto rounded-lg border border-neutral-200 p-2">
