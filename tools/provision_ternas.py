@@ -6,7 +6,9 @@ one annual cycle: creates the user accounts with temporary passwords, the
 facilities, each facility's participation naming its Internal Facilitator, and
 the ternas with their coordinators and dates. Safe to re-run: existing users
 (by username), facilities (by code) and ternas (by code in the cycle) are
-reused, not changed; participation is re-set to the roster's facilitator.
+reused, not changed — but only when they are the same person (email) or
+facility (name), otherwise the run stops; participation is re-set to the
+roster's facilitator.
 
 Rosters hold real names and emails, so keep them in tools/private/ (git-ignored).
 The new accounts' temporary passwords are written next to the roster as
@@ -36,9 +38,22 @@ import urllib.parse
 import urllib.request
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect would replay the bearer token (and turn POSTs into GETs): refuse it."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"refused redirect to {newurl}", headers, fp)
+
+
 class Api:
     def __init__(self, base):
+        url = urllib.parse.urlsplit(base)
+        if url.scheme != "https" and not (url.scheme == "http"
+                                          and url.hostname in ("localhost", "127.0.0.1")):
+            sys.exit("PLATFORM_URL must be https:// (plain http only for localhost): "
+                     "the admin password is sent with the first request")
         self.base = base.rstrip("/") + "/api/v1"
+        self.opener = urllib.request.build_opener(NoRedirect)
         self.token = None
         self.cycle_id = None
 
@@ -51,7 +66,7 @@ class Api:
         data = json.dumps(body).encode() if body is not None else None
         request = urllib.request.Request(self.base + path, data=data, method=method, headers=headers)
         try:
-            with urllib.request.urlopen(request) as response:
+            with self.opener.open(request) as response:
                 raw = response.read()
                 return response.status, json.loads(raw) if raw else None
         except urllib.error.HTTPError as error:
@@ -139,6 +154,10 @@ def main():
             existing = api.find("/users", {"q": p["username"]}, lambda u: u["username"] == p["username"])
             if existing is None:
                 sys.exit(f"user {p['username']}: {body.get('message')} (email held by another account?)")
+            if (existing.get("email") or "").lower() != (p.get("email") or "").lower():
+                # reusing someone else's account would hand them this roster's facility/terna scope
+                sys.exit(f"user {p['username']} already exists with a different email ({existing.get('email')}) "
+                         "— a different person? Pick another username in the roster.")
             missing = set(p["roles"]) - set(existing["roles"])
             if missing:
                 print(f"user      {p['username']:<28} EXISTS without role(s) {', '.join(sorted(missing))} — "
@@ -151,12 +170,14 @@ def main():
 
     if new_credentials:
         fd = os.open(credentials_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        os.fchmod(fd, 0o600)  # also when an older, looser file is appended to
         with os.fdopen(fd, "a", newline="", encoding="utf-8") as handle:
             writer = csv.writer(handle)
             if handle.tell() == 0:
                 writer.writerow(["fullName", "email", "username", "temporaryPassword"])
             writer.writerows(new_credentials)
-        print(f"Temporary passwords for {len(new_credentials)} new account(s): {credentials_path}")
+        print(f"Temporary passwords for {len(new_credentials)} new account(s): {credentials_path}\n"
+              "Send each password apart from its username, then delete the file (it syncs to iCloud).")
 
     facility_ids = {}
     for f in facilities.values():
@@ -168,6 +189,10 @@ def main():
             print(f"facility  {f['code']:<6} created")
         elif status == 409:
             body = api.find("/facilities", {"q": f["code"]}, lambda row: row["facilityCode"] == f["code"])
+            if body is None or body["name"].strip() != f["name"].strip():
+                # codes are unique across countries: never re-staff another partner's facility
+                sys.exit(f"facility {f['code']} already exists as {body['name'] if body else 'an unlisted facility'!r}"
+                         " — a code clash? Pick another code in the roster.")
             print(f"facility  {f['code']:<6} exists (reused)")
         else:
             sys.exit(f"facility {f['code']} failed (HTTP {status}): {body}")
