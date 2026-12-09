@@ -7,8 +7,9 @@ facilities, each facility's participation naming its Internal Facilitator, and
 the ternas with their coordinators and dates. Safe to re-run: existing users
 (by username), facilities (by code) and ternas (by code in the cycle) are
 reused, not changed — but only when they are the same person (email) or
-facility (name), otherwise the run stops; participation is re-set to the
-roster's facilitator.
+facility (name), otherwise the run stops. A facility's participation is only
+written while it names no Internal Facilitator (its checklist kept); one naming
+somebody else stops the run rather than undo an admin's change.
 
 Rosters hold real names and emails, so keep them in tools/private/ (git-ignored).
 The new accounts' temporary passwords are written next to the roster as
@@ -90,6 +91,16 @@ def temporary_password():
     return core + secrets.choice("!#%*+-") + secrets.choice(string.digits)
 
 
+def save_credentials(path, row):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    os.fchmod(fd, 0o600)  # also when an older, looser file is appended to
+    with os.fdopen(fd, "a", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        if handle.tell() == 0:
+            writer.writerow(["fullName", "email", "username", "temporaryPassword"])
+        writer.writerow(row)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("roster")
@@ -138,7 +149,7 @@ def main():
     print(f"Cycle {cycle['code']} (id {cycle['id']}, {cycle['status']})")
 
     credentials_path = os.path.splitext(args.roster)[0] + ".credentials.csv"
-    new_credentials = []
+    created = 0
     user_ids = {}
     for p in people.values():
         password = temporary_password()
@@ -148,13 +159,15 @@ def main():
             "password": password, "roles": p["roles"], "mustChangePassword": True})
         if status == 201:
             user_ids[p["username"]] = body["id"]
-            new_credentials.append((p["fullName"], p.get("email", ""), p["username"], password))
+            # saved at once: an account whose password is lost to a later failure needs a manual reset
+            save_credentials(credentials_path, (p["fullName"], p.get("email", ""), p["username"], password))
+            created += 1
             print(f"user      {p['username']:<28} created")
         elif status == 409:
             existing = api.find("/users", {"q": p["username"]}, lambda u: u["username"] == p["username"])
             if existing is None:
                 sys.exit(f"user {p['username']}: {body.get('message')} (email held by another account?)")
-            if (existing.get("email") or "").lower() != (p.get("email") or "").lower():
+            if not p.get("email") or (existing.get("email") or "").lower() != p["email"].lower():
                 # reusing someone else's account would hand them this roster's facility/terna scope
                 sys.exit(f"user {p['username']} already exists with a different email ({existing.get('email')}) "
                          "— a different person? Pick another username in the roster.")
@@ -168,15 +181,8 @@ def main():
         else:
             sys.exit(f"user {p['username']} failed (HTTP {status}): {body}")
 
-    if new_credentials:
-        fd = os.open(credentials_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-        os.fchmod(fd, 0o600)  # also when an older, looser file is appended to
-        with os.fdopen(fd, "a", newline="", encoding="utf-8") as handle:
-            writer = csv.writer(handle)
-            if handle.tell() == 0:
-                writer.writerow(["fullName", "email", "username", "temporaryPassword"])
-            writer.writerows(new_credentials)
-        print(f"Temporary passwords for {len(new_credentials)} new account(s): {credentials_path}\n"
+    if created:
+        print(f"Temporary passwords for {created} new account(s): {credentials_path}\n"
               "Send each password apart from its username, then delete the file (it syncs to iCloud).")
 
     facility_ids = {}
@@ -198,8 +204,22 @@ def main():
             sys.exit(f"facility {f['code']} failed (HTTP {status}): {body}")
         facility_ids[f["code"]] = body["id"]
 
-        status, body = api.call("POST", f"/facilities/{facility_ids[f['code']]}/participation", {
-            "activity": "VISITING_TERNA", "internalFacilitatorId": user_ids[f["facilitator"]]})
+        facilitator_id = user_ids[f["facilitator"]]
+        path = f"/facilities/{facility_ids[f['code']]}/participation"
+        status, current = api.call("GET", path)
+        if status == 200 and current.get("internalFacilitatorId") == facilitator_id:
+            print(f"facility  {f['code']:<6} Internal Facilitator {f['facilitator']} (already set)")
+            continue
+        if status == 200 and current.get("internalFacilitatorId") is not None:
+            sys.exit(f"facility {f['code']}: Internal Facilitator is {current.get('internalFacilitatorName')} "
+                     f"in this cycle, not {f['facilitator']} — change it in the admin UI if the roster is right")
+        if status not in (200, 404):
+            sys.exit(f"participation {f['code']} failed (HTTP {status}): {current.get('message')}")
+        # POST replaces the whole record: carry over the activity and checklist already recorded
+        kept = {k: current.get(k) for k in ("activity", "sagDone", "qcncDone", "dtcroLongFormDone",
+                                            "foundationMeetingDone", "finalForumDone")} if status == 200 else {}
+        status, body = api.call("POST", path, {**kept, "activity": kept.get("activity") or "VISITING_TERNA",
+                                               "internalFacilitatorId": facilitator_id})
         if status not in (200, 201):
             sys.exit(f"participation {f['code']} failed (HTTP {status}): {body.get('message')}")
         print(f"facility  {f['code']:<6} Internal Facilitator {f['facilitator']}")
