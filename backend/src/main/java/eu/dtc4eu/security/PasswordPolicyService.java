@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.CredentialsExpiredException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,11 +50,31 @@ public class PasswordPolicyService {
             throw new BadRequestException("Choose a password that is not published and does not contain your username");
         }
         jdbc.update("update users set password_hash = :hash, must_change_password = false,"
-                        + " tokens_valid_after = :cutoff where id = :id",
+                        + " temporary_password_expires_at = null, tokens_valid_after = :cutoff where id = :id",
                 new MapSqlParameterSource("hash", passwordEncoder.encode(newPassword))
                         .addValue("cutoff", TokenCutoff.now())
                         .addValue("id", principal.getId()));
         auditService.success(principal.getId(), "CHANGE_PASSWORD", "user", principal.getId());
+    }
+
+    /** Shown on the sign-in page; only someone who knew the password gets this far. */
+    static final String TEMPORARY_PASSWORD_EXPIRED =
+            "Your temporary password has expired. Ask an administrator to issue a new one.";
+
+    /**
+     * V20: an admin-issued temporary password stops working at its expiry until an admin
+     * issues a new one. Called after the password (or refresh token) has been verified.
+     */
+    @Transactional(noRollbackFor = CredentialsExpiredException.class)
+    public void requireTemporaryPasswordUnexpired(Long userId) {
+        List<Boolean> expired = jdbc.queryForList("select must_change_password"
+                        + " and temporary_password_expires_at < now() from users where id = :id",
+                new MapSqlParameterSource("id", userId), Boolean.class);
+        if (!expired.isEmpty() && Boolean.TRUE.equals(expired.get(0))) {
+            auditService.failure(userId, "LOGIN", "user", userId,
+                    java.util.Map.of("reason", "temporary password expired"));
+            throw new CredentialsExpiredException(TEMPORARY_PASSWORD_EXPIRED);
+        }
     }
 
     /** V19: refuses a refresh token issued before the user's last password change. */

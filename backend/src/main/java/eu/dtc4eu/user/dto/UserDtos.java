@@ -29,6 +29,8 @@ public final class UserDtos {
     /** Detail view including data-scope assignments (spec §6). */
     public record UserDetailDto(Long id, String username, String email, String fullName, String preferredLang,
                                 boolean active, Set<String> roles, List<Long> facilityIds, List<Long> ternaIds,
+                                /* set while a temporary password is pending: when it stops working (V20) */
+                                OffsetDateTime temporaryPasswordExpiresAt,
                                 OffsetDateTime createdAt) {
     }
 

@@ -504,7 +504,9 @@
     "facilitates": "Interni facilitator u {{cycle}} za:",
     "facilitatesNone": "Još nema ustanove u ovom ciklusu.",
     "facilitatesHint": "Da biste je dodelili, otvorite karticu Učešće ustanove ili izaberite facilitatora u terni.",
-    "temporaryPassword": "Privremena lozinka: korisnik mora da izabere novu pri prvoj prijavi",
+    "temporaryPassword": "Privremena lozinka: korisnik mora da izabere novu pri prvoj prijavi (ističe ako se ne iskoristi)",
+    "temporaryPasswordExpires": "Privremena lozinka čeka — ističe {{date}}",
+    "temporaryPasswordExpired": "Privremena lozinka je istekla {{date}} — postavite novu da bi korisnik mogao da se prijavi",
     "defaultCycle": "Podrazumevani",
     "clearDefault": "ukloni",
     "defaultCycleHint": "Opciono označite jedan ciklus kao podrazumevani u koji svi ulaze pri prvoj poseti; nakon toga svaki korisnik ostaje u ciklusu koji je poslednji izabrao."

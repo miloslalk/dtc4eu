@@ -29,7 +29,8 @@ UPDATE users
                                    ELSE 'Test user ' || id END,
        email                = CASE WHEN email IS NULL THEN NULL ELSE 'user' || id || '@staging.invalid' END,
        password_hash        = crypt(:'staging_password', gen_salt('bf', 10)),
-       must_change_password = FALSE;
+       must_change_password = FALSE,
+       temporary_password_expires_at = NULL;
 
 -- Free text that may describe people.
 UPDATE questionnaire_response_items SET text_value = '[redacted on staging]' WHERE text_value IS NOT NULL;

@@ -95,7 +95,9 @@ passwords never work in production.
    → the platform shows **only a change-password screen** until you choose a
    new one. Then create **one named admin account per person**
    (Users → New user, "Temporary password" ticked, so each person picks their
-   own) and stop sharing `admin`.
+   own) and stop sharing `admin`. A temporary password expires after 14 days
+   unused (`PLATFORM_TEMPORARY_PASSWORD_TTL` in `.env`, e.g. `7d`); the user's edit form then says
+   so — set a new one. The bootstrap admin password above does not expire.
 2. `https://dtc4.eu/admin` → log in `webadmin` / your `WEBSITE_SEED_ADMIN_PASSWORD`
    → **change the password** (Users screen).
 3. CMS → Settings → **Platform link** → `https://platform.dtc4.eu`.

@@ -504,7 +504,9 @@
     "facilitates": "Vidinis fasilitatorius cikle {{cycle}}:",
     "facilitatesNone": "Šiame cikle įstaigos dar nėra.",
     "facilitatesHint": "Norėdami priskirti, atidarykite įstaigos skirtuką Dalyvavimas arba pasirinkite fasilitatorių ternoje.",
-    "temporaryPassword": "Laikinas slaptažodis: pirmą kartą prisijungęs naudotojas turi pasirinkti naują",
+    "temporaryPassword": "Laikinas slaptažodis: pirmą kartą prisijungęs naudotojas turi pasirinkti naują (nepanaudotas nustoja galioti)",
+    "temporaryPasswordExpires": "Laikinas slaptažodis laukia — galioja iki {{date}}",
+    "temporaryPasswordExpired": "Laikinas slaptažodis nustojo galioti {{date}} — nustatykite naują, kad naudotojas galėtų prisijungti",
     "defaultCycle": "Numatytasis",
     "clearDefault": "išvalyti",
     "defaultCycleHint": "Pasirinktinai pažymėkite vieną ciklą kaip numatytąjį, į kurį visi patenka pirmą kartą apsilankę; vėliau kiekvienas naudotojas lieka paskutiniame pasirinktame cikle."

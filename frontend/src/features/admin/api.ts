@@ -16,6 +16,8 @@ export interface UserRow {
 export interface UserDetail extends UserRow {
   facilityIds: number[];
   ternaIds: number[];
+  /** set while a temporary password is pending: when it stops working (V20) */
+  temporaryPasswordExpiresAt: string | null;
 }
 
 export interface UserPayload {

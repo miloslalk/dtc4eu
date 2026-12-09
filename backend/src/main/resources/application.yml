@@ -43,3 +43,6 @@ app:
     secret-key: ${STORAGE_SECRET_KEY}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  security:
+    # V20: how long an admin-issued temporary password works before it must be re-issued
+    temporary-password-ttl: ${TEMPORARY_PASSWORD_TTL:14d}

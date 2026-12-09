@@ -13,7 +13,8 @@ somebody else stops the run rather than undo an admin's change.
 
 Rosters hold real names and emails, so keep them in tools/private/ (git-ignored).
 The new accounts' temporary passwords are written next to the roster as
-<roster>.credentials.csv (mode 600); they must be changed at first login.
+<roster>.credentials.csv (mode 600); they must be changed at first login and
+expire if unused (14 days by default, V20) — an admin then sets a new one.
 
   PLATFORM_URL=https://platform.dtc4.eu python3 tools/provision_ternas.py \\
       tools/private/turkey_ternas.json --cycle 2026-2027 [--dry-run]

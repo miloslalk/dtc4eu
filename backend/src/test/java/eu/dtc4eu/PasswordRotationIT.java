@@ -24,6 +24,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -189,6 +190,50 @@ class PasswordRotationIT {
             assertThat(refresh(stale).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         }
         assertThat(refresh(login("temp-user", "Third-pass-2026")).getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    /** V20: an admin-issued temporary password expires; a re-issued one or the user's own password works again. */
+    @Test
+    @Order(6)
+    void aTemporaryPasswordExpires() {
+        // order 4 left the admin on a bootstrap password awaiting rotation
+        jdbc.update("update users set password_hash = :hash, must_change_password = false where username = 'admin'",
+                new MapSqlParameterSource("hash", passwordEncoder.encode("Admin-expiry-2026")));
+        HttpHeaders admin = bearer(login("admin", "Admin-expiry-2026"));
+        ResponseEntity<Map> created = rest.exchange("/api/v1/users", HttpMethod.POST, new HttpEntity<>(Map.of(
+                "username", "expiring-user", "fullName", "Expiring User", "password", "Temporary2!",
+                "roles", List.of("RESEARCH_TEAM"), "mustChangePassword", true), admin), Map.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Object id = created.getBody().get("id");
+        OffsetDateTime expiresAt = OffsetDateTime.parse((String) created.getBody().get("temporaryPasswordExpiresAt"));
+        assertThat(expiresAt).isBetween(OffsetDateTime.now().plusDays(13), OffsetDateTime.now().plusDays(15));
+        TokenResponse beforeExpiry = login("expiring-user", "Temporary2!");
+
+        jdbc.update("update users set temporary_password_expires_at = now() - interval '1 minute'"
+                + " where username = 'expiring-user'", new MapSqlParameterSource());
+        ResponseEntity<Map> expired = rest.postForEntity("/api/v1/auth/login",
+                Map.of("username", "expiring-user", "password", "Temporary2!"), Map.class);
+        assertThat(expired.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat((String) expired.getBody().get("message")).contains("temporary password has expired");
+        assertThat(refresh(beforeExpiry).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        // a wrong password learns nothing about the expiry
+        assertThat(rest.postForEntity("/api/v1/auth/login",
+                Map.of("username", "expiring-user", "password", "Wrong-pass-1"), Map.class).getBody().get("message"))
+                .isEqualTo("Invalid credentials");
+
+        // the admin re-issues one: a fresh expiry, and the user replaces it with their own (no expiry)
+        assertThat(rest.exchange("/api/v1/users/" + id, HttpMethod.PUT, new HttpEntity<>(Map.of(
+                "fullName", "Expiring User", "password", "Temporary3!", "mustChangePassword", true,
+                "roles", List.of("RESEARCH_TEAM")), admin), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        TokenResponse reissued = login("expiring-user", "Temporary3!");
+        assertThat(reissued.user().mustChangePassword()).isTrue();
+        assertThat(changePassword(reissued, "Temporary3!", "Own-password-2026").getStatusCode())
+                .isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(rest.exchange("/api/v1/users/" + id, HttpMethod.GET, new HttpEntity<>(admin), Map.class)
+                .getBody().get("temporaryPasswordExpiresAt")).isNull();
+        assertThat(jdbc.queryForObject("select temporary_password_expires_at is null from users"
+                + " where username = 'expiring-user'", new MapSqlParameterSource(), Boolean.class)).isTrue();
+        assertThat(login("expiring-user", "Own-password-2026").user().mustChangePassword()).isFalse();
     }
 
     private ResponseEntity<Map> refresh(TokenResponse tokens) {

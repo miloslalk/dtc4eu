@@ -44,6 +44,7 @@ public class AuthController {
         loginThrottle.check(request.username(), address);
         try {
             TokenResponse tokens = withPasswordFlag(authService.login(request));
+            passwordPolicyService.requireTemporaryPasswordUnexpired(tokens.user().id());
             loginThrottle.recordSuccess(request.username(), address);
             return tokens;
         } catch (AuthenticationException e) {
@@ -56,7 +57,9 @@ public class AuthController {
     @PostMapping("/refresh")
     public TokenResponse refresh(@Valid @RequestBody RefreshRequest request) {
         passwordPolicyService.requireRefreshNotRevoked(request.refreshToken());
-        return withPasswordFlag(authService.refresh(request.refreshToken()));
+        TokenResponse tokens = withPasswordFlag(authService.refresh(request.refreshToken()));
+        passwordPolicyService.requireTemporaryPasswordUnexpired(tokens.user().id());
+        return tokens;
     }
 
     @Operation(summary = "Log out (audit-logged; tokens are stateless and discarded client-side)")

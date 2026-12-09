@@ -504,7 +504,9 @@
     "facilitates": "Facylitator Wewnętrzny w cyklu {{cycle}} dla:",
     "facilitatesNone": "Brak placówek w tym cyklu.",
     "facilitatesHint": "Aby przypisać, otwórz zakładkę Uczestnictwo placówki lub wybierz facylitatora w ternie.",
-    "temporaryPassword": "Hasło tymczasowe: użytkownik musi wybrać nowe przy pierwszym logowaniu",
+    "temporaryPassword": "Hasło tymczasowe: użytkownik musi wybrać nowe przy pierwszym logowaniu (wygasa, jeśli nieużyte)",
+    "temporaryPasswordExpires": "Hasło tymczasowe oczekuje — wygasa {{date}}",
+    "temporaryPasswordExpired": "Hasło tymczasowe wygasło {{date}} — ustaw nowe, aby użytkownik mógł się zalogować",
     "defaultCycle": "Domyślny",
     "clearDefault": "wyczyść",
     "defaultCycleHint": "Opcjonalnie oznacz jeden cykl jako domyślny, w którym każdy ląduje przy pierwszej wizycie; potem każdy użytkownik zostaje w cyklu wybranym ostatnio."

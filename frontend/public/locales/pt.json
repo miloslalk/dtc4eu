@@ -504,7 +504,9 @@
     "facilitates": "Facilitador Interno em {{cycle}} para:",
     "facilitatesNone": "Ainda nenhuma unidade neste ciclo.",
     "facilitatesHint": "Para atribuir uma, abra o separador Participação de uma unidade, ou escolha o facilitador numa terna.",
-    "temporaryPassword": "Palavra-passe temporária: o utilizador tem de escolher uma nova no primeiro início de sessão",
+    "temporaryPassword": "Palavra-passe temporária: o utilizador tem de escolher uma nova no primeiro início de sessão (expira se não for usada)",
+    "temporaryPasswordExpires": "Palavra-passe temporária pendente — expira a {{date}}",
+    "temporaryPasswordExpired": "Palavra-passe temporária expirou a {{date}} — defina uma nova para permitir o acesso",
     "defaultCycle": "Predefinido",
     "clearDefault": "limpar",
     "defaultCycleHint": "Opcionalmente, marque um ciclo como predefinido, onde todos entram na primeira visita; depois, cada utilizador permanece no último ciclo que escolheu."

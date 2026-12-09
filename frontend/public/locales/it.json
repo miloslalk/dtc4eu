@@ -504,7 +504,9 @@
     "facilitates": "Facilitatore Interno in {{cycle}} per:",
     "facilitatesNone": "Ancora nessuna struttura in questo ciclo.",
     "facilitatesHint": "Per assegnarne una, apri la scheda Partecipazione di una struttura, oppure scegli il facilitatore in una terna.",
-    "temporaryPassword": "Password temporanea: l'utente deve sceglierne una nuova al primo accesso",
+    "temporaryPassword": "Password temporanea: l'utente deve sceglierne una nuova al primo accesso (scade se non usata)",
+    "temporaryPasswordExpires": "Password temporanea in attesa — scade il {{date}}",
+    "temporaryPasswordExpired": "Password temporanea scaduta il {{date}} — impostane una nuova per consentire l'accesso",
     "defaultCycle": "Predefinito",
     "clearDefault": "rimuovi",
     "defaultCycleHint": "Facoltativamente, contrassegna un ciclo come predefinito, in cui tutti entrano alla prima visita; in seguito ogni utente resta nel ciclo scelto per ultimo."

@@ -51,6 +51,10 @@ public class User {
     @Column(name = "must_change_password", nullable = false)
     private boolean mustChangePassword;
 
+    /** When a temporary password stops working; null = no expiry (V20). */
+    @Column(name = "temporary_password_expires_at")
+    private OffsetDateTime temporaryPasswordExpiresAt;
+
     /** Tokens issued before this instant are refused; moved on every password change (V19). */
     @Column(name = "tokens_valid_after")
     private OffsetDateTime tokensValidAfter;

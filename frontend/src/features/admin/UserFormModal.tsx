@@ -66,6 +66,8 @@ export function UserFormModal({ open, userId, onClose }: Props) {
     }
   }, [open, isEdit, detail]);
 
+  const tempExpired = !!detail?.temporaryPasswordExpiresAt
+    && new Date(detail.temporaryPasswordExpiresAt).getTime() < Date.now();
   const needsFacilityScope = FACILITY_SCOPED_ROLES.some((role) => form.roles.includes(role));
   const needsTernaScope = form.roles.includes('COORDINATOR');
   const facilities = useFacilityPicker(open && needsFacilityScope);
@@ -146,6 +148,12 @@ export function UserFormModal({ open, userId, onClose }: Props) {
           value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })}
         />
+        {isEdit && detail?.temporaryPasswordExpiresAt && !form.password && (
+          <p className={`-mt-2 text-xs font-medium ${tempExpired ? 'text-error' : 'text-neutral-600'}`}>
+            {t(tempExpired ? 'admin.temporaryPasswordExpired' : 'admin.temporaryPasswordExpires',
+              { date: new Date(detail.temporaryPasswordExpiresAt).toLocaleDateString() })}
+          </p>
+        )}
         {form.password && (
           <label className="-mt-2 flex items-center gap-2 text-xs text-neutral-600">
             <input type="checkbox" checked={form.temporaryPassword}

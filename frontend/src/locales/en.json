@@ -500,7 +500,9 @@
     "facilitates": "Internal Facilitator in {{cycle}} for:",
     "facilitatesNone": "No facility in this cycle yet.",
     "facilitatesHint": "To assign one, open a facility’s Participation tab, or pick the facilitator in a terna.",
-    "temporaryPassword": "Temporary password: the user must choose a new one at first login",
+    "temporaryPassword": "Temporary password: the user must choose a new one at first login (it expires if unused)",
+    "temporaryPasswordExpires": "Temporary password pending — expires on {{date}}",
+    "temporaryPasswordExpired": "Temporary password expired on {{date}} — set a new one to let this user sign in",
     "defaultCycle": "Default",
     "clearDefault": "clear",
     "defaultCycleHint": "Optionally mark one cycle as the default that everyone lands in on their first visit; afterwards each user stays in the cycle they last chose."

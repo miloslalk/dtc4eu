@@ -20,6 +20,7 @@ import eu.dtc4eu.user.repository.UserRepository;
 import eu.dtc4eu.user.repository.UserTernaAccessRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -30,6 +31,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -45,6 +49,10 @@ public class UserAdminService {
     private final UserTernaAccessRepository ternaAccessRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuditService auditService;
+
+    /** How long an admin-issued temporary password works before it must be re-issued (V20). */
+    @Value("${app.security.temporary-password-ttl:14d}")
+    private Duration temporaryPasswordTtl;
 
     @Transactional(readOnly = true)
     public PageResponse<UserDto> list(String q, String role, Boolean active, Pageable pageable) {
@@ -98,7 +106,7 @@ public class UserAdminService {
         user.setFullName(request.fullName());
         user.setPreferredLang(request.preferredLang() != null ? request.preferredLang() : "en");
         user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setMustChangePassword(Boolean.TRUE.equals(request.mustChangePassword()));
+        setTemporary(user, Boolean.TRUE.equals(request.mustChangePassword()));
         user.setRoles(resolveRoles(request.roles()));
         user = userRepository.save(user);
         replaceScope(user.getId(), request.facilityIds(), request.ternaIds());
@@ -127,7 +135,7 @@ public class UserAdminService {
         }
         if (request.password() != null && !request.password().isBlank()) {
             user.setPasswordHash(passwordEncoder.encode(request.password()));
-            user.setMustChangePassword(Boolean.TRUE.equals(request.mustChangePassword()));
+            setTemporary(user, Boolean.TRUE.equals(request.mustChangePassword()));
             // signs out every session on the old password (second precision, like JWT iat: see security.TokenCutoff)
             user.setTokensValidAfter(java.time.OffsetDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
         }
@@ -181,7 +189,15 @@ public class UserAdminService {
                 user.getPreferredLang(), user.isActive(), user.roleCodes(),
                 facilityAccessRepository.findFacilityIdsByUserId(user.getId()),
                 ternaAccessRepository.findTernaIdsByUserId(user.getId()),
+                user.isMustChangePassword() ? user.getTemporaryPasswordExpiresAt() : null,
                 user.getCreatedAt());
+    }
+
+    /** A temporary password must be replaced at first login and expires after the configured TTL (V20). */
+    private void setTemporary(User user, boolean temporary) {
+        user.setMustChangePassword(temporary);
+        user.setTemporaryPasswordExpiresAt(temporary
+                ? OffsetDateTime.now().plus(temporaryPasswordTtl).truncatedTo(ChronoUnit.SECONDS) : null);
     }
 
     private User find(Long id) {

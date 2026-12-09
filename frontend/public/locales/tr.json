@@ -504,7 +504,9 @@
     "facilitates": "{{cycle}} döngüsünde İç Kolaylaştırıcı olduğu tesisler:",
     "facilitatesNone": "Bu döngüde henüz tesis yok.",
     "facilitatesHint": "Atamak için bir tesisin Katılım sekmesini açın veya bir ternada kolaylaştırıcıyı seçin.",
-    "temporaryPassword": "Geçici parola: kullanıcı ilk girişte yeni bir parola seçmelidir",
+    "temporaryPassword": "Geçici parola: kullanıcı ilk girişte yeni bir parola seçmelidir (kullanılmazsa süresi dolar)",
+    "temporaryPasswordExpires": "Geçici parola bekliyor — {{date}} tarihinde süresi dolar",
+    "temporaryPasswordExpired": "Geçici parolanın süresi {{date}} tarihinde doldu — kullanıcının girebilmesi için yeni bir parola belirleyin",
     "defaultCycle": "Varsayılan",
     "clearDefault": "kaldır",
     "defaultCycleHint": "İsteğe bağlı olarak, herkesin ilk ziyaretinde açılacak bir döngüyü varsayılan olarak işaretleyin; sonrasında her kullanıcı en son seçtiği döngüde kalır."
